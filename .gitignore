@@ -19,3 +19,8 @@ data/raw/pool_c80*
 data/raw/pool_for_cdhit.fa
 *.tar.gz
 ncrna_core/target/
+
+# 3rd party raw databases
+data/raw/evlncrnas3_plant/*.zip
+data/raw/evlncrnas3_plant/*.xls
+data/raw/evlncrnas3_plant/lncRNA_plant.csv

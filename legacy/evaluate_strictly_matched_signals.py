@@ -5,24 +5,11 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import StratifiedKFold, GroupKFold
 from sklearn.metrics import roc_auc_score
 
+from utils import load_fasta, resolve_cohort_fasta
+
 cohort = pd.read_csv('data/raw/strictly_matched_cohort.csv')
-fasta_path = 'data/raw/araport11_tx.fa'
-
-def clean_id(raw_id):
-    return raw_id.split()[0].replace('transcript:', '').replace('gene:', '').strip()
-
-tx_seqs = {}
-curr_id, curr_seq = None, []
-with open(fasta_path) as f:
-    for line in f:
-        line = line.strip()
-        if line.startswith('>'):
-            if curr_id: tx_seqs[curr_id] = "".join(curr_seq).upper()
-            curr_id = clean_id(line[1:])
-            curr_seq = []
-        else:
-            curr_seq.append(line)
-    if curr_id: tx_seqs[curr_id] = "".join(curr_seq).upper()
+fasta_path = resolve_cohort_fasta()
+tx_seqs = load_fasta(fasta_path)
 
 # Extract sequence composition matrices (dinucleotide, 3-mer, 4-mer)
 bases = ['A', 'C', 'G', 'T']

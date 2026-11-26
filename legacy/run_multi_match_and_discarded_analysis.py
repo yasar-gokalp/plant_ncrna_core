@@ -9,26 +9,14 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.metrics import roc_auc_score
 
+from utils import clean_id, load_fasta, merged_groups
+
 print("[1/3] Loading Araport11 annotations and candidate pools...")
 gff_path = 'data/raw/Araport11.gff3'
 fasta_path = 'data/raw/araport11_tx.fa'
 df_v2 = pd.read_csv('data/raw/cohort_276_features_v2.csv')
 
-def clean_id(raw_id):
-    return raw_id.split()[0].replace('transcript:', '').replace('gene:', '').strip()
-
-tx_seqs = {}
-curr_id, curr_seq = None, []
-with open(fasta_path) as f:
-    for line in f:
-        line = line.strip()
-        if line.startswith('>'):
-            if curr_id: tx_seqs[curr_id] = "".join(curr_seq).upper()
-            curr_id = clean_id(line[1:])
-            curr_seq = []
-        else:
-            curr_seq.append(line)
-    if curr_id: tx_seqs[curr_id] = "".join(curr_seq).upper()
+tx_seqs = load_fasta(fasta_path)
 
 tx_biotype, tx_to_gene = {}, {}
 gene_to_txs = defaultdict(set)
@@ -122,6 +110,7 @@ X_pos_norm = scaler.transform(pos_df[features])
 
 multi_cov_aucs = []
 multi_k2_aucs = []
+draw_group_counts = []
 
 np.random.seed(42)
 for draw in range(20):
@@ -141,7 +130,8 @@ for draw in range(20):
     X_cov = cur_cohort[features].values
     X_k2 = get_k2(cur_cohort)
     y_c = cur_cohort['label'].values
-    p_groups = cur_cohort['pair_id'].values
+    p_groups = merged_groups(cur_cohort, n_pairs=len(pos_df))
+    draw_group_counts.append(len(np.unique(p_groups)))
     
     sgkf = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=draw)
     
@@ -162,6 +152,7 @@ for draw in range(20):
 print("="*75)
 print("1. EVALUATION ACROSS 20 INDEPENDENT CONTROL MATCHING DRAWS")
 print("="*75)
+print(f"Merged groups per draw (mean ± SD) : {np.mean(draw_group_counts):.2f} ± {np.std(draw_group_counts):.2f} [Range: {np.min(draw_group_counts)} - {np.max(draw_group_counts)}]")
 print(f"Covariate-only AUROC (20-draw mean): {np.mean(multi_cov_aucs):.4f} ± {np.std(multi_cov_aucs):.4f} [Range: {np.min(multi_cov_aucs):.4f} - {np.max(multi_cov_aucs):.4f}]")
 print(f"Dinucleotide AUROC   (20-draw mean): {np.mean(multi_k2_aucs):.4f} ± {np.std(multi_k2_aucs):.4f} [Range: {np.min(multi_k2_aucs):.4f} - {np.max(multi_k2_aucs):.4f}]")
 

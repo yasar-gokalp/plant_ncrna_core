@@ -6,27 +6,15 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.metrics import roc_auc_score
 
+from utils import clean_id, load_fasta, merged_groups
+
 print("[1/3] Loading datasets and annotations...")
 cohort = pd.read_csv('data/raw/strictly_matched_cohort.csv')
 fasta_path = 'data/raw/araport11_tx.fa'
 df_v2 = pd.read_csv('data/raw/cohort_276_features_v2.csv')
 gff_path = 'data/raw/Araport11.gff3'
 
-def clean_id(raw_id):
-    return raw_id.split()[0].replace('transcript:', '').replace('gene:', '').strip()
-
-tx_seqs = {}
-curr_id, curr_seq = None, []
-with open(fasta_path) as f:
-    for line in f:
-        line = line.strip()
-        if line.startswith('>'):
-            if curr_id: tx_seqs[curr_id] = "".join(curr_seq).upper()
-            curr_id = clean_id(line[1:])
-            curr_seq = []
-        else:
-            curr_seq.append(line)
-    if curr_id: tx_seqs[curr_id] = "".join(curr_seq).upper()
+tx_seqs = load_fasta(fasta_path)
 
 # Identify the 5 protein-coding transcripts excluded from the final cohort
 tx_biotype = {}
@@ -64,7 +52,7 @@ def extract_k2(tids):
 
 X_train = extract_k2(cohort['id'])
 y_train = cohort['label'].values
-pair_groups = list(range(84)) + list(range(84))
+pair_groups = merged_groups(cohort, n_pairs=84)
 
 # Inspect CD-HIT .clstr output (verify multi-member clusters across pairs)
 clstr_path = 'data/raw/cohort_84_c80.clstr'

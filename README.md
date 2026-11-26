@@ -46,3 +46,7 @@ The full negative-pool resampling and ascertainment-bias audit scripts (`run_res
 - `data/raw/Araport11.gff3`: Ensembl Plants **release 63** TAIR10/Araport11 GFF3 annotation (`Arabidopsis_thaliana.TAIR10.63.gff3.gz`; expected attributes: `ID=`, `Parent=`, `biotype=`).
 - `data/raw/araport11_tx.fa`: Full Araport11 transcript FASTA from Ensembl Plants **release 63** (combined `Arabidopsis_thaliana.TAIR10.cdna.all.fa.gz` + `Arabidopsis_thaliana.TAIR10.ncrna.fa.gz`, or extracted via `gffread -w data/raw/araport11_tx.fa -g data/raw/TAIR10_genome.fa data/raw/Araport11.gff3`).
 - `data/raw/cohort_276_features_v2.csv`: Preliminary 276-transcript cohort (138 EVLncRNAs *Arabidopsis* candidate positives + 138 unmatched generic controls) profiled with `ncrna_core extract` (required for the 54 discarded-candidate breakdown, the 5 excluded `protein_coding` controls, and the ascertainment-bias test).
+
+## Data Sources & Audit Notes
+- **EVLncRNAs 3.0:** Plant data retrieved from [EVLncRNAs](https://www.sdklab-biophys.com/EVLncRNAs/) (Nov 2026). Third-party raw files (`.zip`, `.xls`, `lncRNA_plant.csv`) are excluded from tracking; download directly from the source into `data/raw/evlncrnas3_plant/`.
+- **Version Note:** Results in tag `v0.1.0` (with-replacement matching) are superseded by the `v0.2.1-audit` release (strictly matched non-replacement cohorts, audited leakage exclusion, 10-fold dinucleotide RF ensemble).

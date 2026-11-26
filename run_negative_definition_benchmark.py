@@ -26,7 +26,7 @@ from sklearn.svm import SVC
 
 from utils import clean_id, load_fasta, merged_groups
 
-SET_A_DIR = "/home/yasar/Desktop/EVlncRNA_net/EVLncRNA-net/dataset/plant"
+from utils import SET_A_DIR
 SET_A_GROUPS = "data/raw/set_A_groups.csv"
 SET_B_CSV = "data/raw/strictly_matched_cohort.csv"
 SET_B_FASTA = "data/raw/cohort_84_pairs.fa"

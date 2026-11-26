@@ -33,7 +33,7 @@ import run_cross_benchmark_rf_svm as R
 
 warnings.filterwarnings("ignore")
 EVNET_SCORES = os.environ.get(
-    "EVNET_SCORES", "/home/yasar/Desktop/EVlncRNA_net/EVLncRNA-net/cross_species_evlncrnanet_scores.csv")
+    "EVNET_SCORES", "data/external/evlncrnanet/cross_species_evlncrnanet_scores.csv")
 MONOCOTS = {"Zea mays", "Triticum aestivum", "Oryza sativa"}
 rng = np.random.default_rng(42)
 

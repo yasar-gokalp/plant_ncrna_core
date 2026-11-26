@@ -39,7 +39,8 @@ if not os.environ.get("SHOW_WARNINGS"):
 EVL_CSV = "data/raw/evlncrnas3_plant/lncRNA_plant.csv"
 # EVLncRNAs 3.0 Ath kayıtlarının dizileri (75 kaydın AGI/koordinatı yok -> regex yakalayamıyor).
 EVL_FASTA = os.environ.get("EVL_FASTA", "data/raw/evlncrnas3_plant/evlncrnas3_ath.fa")
-QUERIES = {s: f"/data/dicot/refseq_{s}/lnc_1000.fa" for s in ["ath", "tomato", "pepper", "rice"]}
+from utils import REFSEQ_DIR
+QUERIES = {s: os.path.join(REFSEQ_DIR, f"refseq_{s}", "lnc_1000.fa") for s in ["ath", "tomato", "pepper", "rice"]}
 MODELS = {"Dinük RF": ("Dinük(16)", "RF"), "3-mer RF": ("3-mer(64)", "RF"), "3-mer SVM": ("3-mer(64)", "SVM")}
 COVS = ["length", "gc", "exon_count", "isoform_count"]
 

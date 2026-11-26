@@ -39,7 +39,7 @@ from utils import merged_groups
 
 warnings.filterwarnings("ignore")  # sklearn fold/sınıf uyarıları çıktıyı boğuyor
 
-SET_A_DIR = os.environ.get("SET_A_DIR", "/home/yasar/Desktop/EVlncRNA_net/EVLncRNA-net/dataset/plant")
+from utils import REFSEQ_DIR, SET_A_DIR  # noqa: F401 (REFSEQ_DIR diğer betikler için)
 SET_A_GROUPS = os.environ.get("SET_A_GROUPS", "data/raw/set_A_groups.csv")
 SET_B_CSV = os.environ.get("SET_B_CSV", "data/raw/strictly_matched_cohort.csv")
 SET_B_FASTA = os.environ.get("SET_B_FASTA", "data/raw/cohort_84_pairs.fa")

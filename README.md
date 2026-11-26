@@ -1,52 +1,132 @@
 # plant_ncrna_core
 
-**Benchmark and Reference Sequence Profiler for Plant Functional lncRNAs**
+**Leakage-controlled benchmarking of sequence-based functional lncRNA prediction in plants**
 
-This repository provides frozen datasets, leakage-free pair-aware cross-validation pipelines, and verification models supporting the benchmark:
-> *"Sequence composition distinguishes experimentally characterized plant lncRNAs from annotation-matched ncRNA controls"*
+This repository contains the frozen benchmark cohort, evaluation pipelines and audit scripts behind the
+claim that *sequence composition distinguishes experimentally characterized plant lncRNAs from
+annotation-matched ncRNA controls*, together with the cross-species calibration experiments
+(Arabidopsis → tomato, pepper, rice) that motivate a matched-negative, multi-draw ensemble.
 
-## Overview
-- **Strictly Matched Cohort**: 84 experimentally characterized *Arabidopsis thaliana* functional lncRNAs (84 unique loci) evaluated against 84 uncharacterized official Araport11 ncRNAs (75 unique transcripts; zero overlap with EVLncRNAs 3.0 *Arabidopsis* records), matched on length ($p = 0.92$), GC content ($p = 0.86$), exon count ($p = 0.91$), and isoform count ($p = 1.00$; Mann-Whitney U). Replaced pairs (Pair 36 and Pair 75) were rematched without replacement; the remainder of the cohort retains with-replacement matching and is evaluated using Union-Find merged groups.
-- **Bias-Controlled, Leakage-Free Evaluation**: Implements Union-Find merged pair-aware group splitting (`StratifiedGroupKFold` over **75 independent merged groups** from the 84 matched pairs via `utils.merged_groups`) so that matched pairs and any pairs sharing a reused control transcript/locus are strictly constrained to the same fold (0 cross-fold transcript or locus overlaps).
-- **Key Findings (75 Merged Groups, 5-Fold CV & 1,000-Iteration Cluster Bootstrap)**:
-  - **Residual Covariates-Only**: AUROC `0.4877 ± 0.0754` (within-pair label permutation null, 100 iterations: `0.5007 ± 0.0421`)
-  - **Dinucleotide (16 features)**: AUROC `0.7389 ± 0.0527`
-  - **3-mer Baseline (64 features)**: AUROC `0.7235 ± 0.0337`
-  - **4-mer Baseline (256 features)**: AUROC `0.6999 ± 0.0702`
-  - **Dinucleotide + Covariates**: AUROC `0.7388 ± 0.0540`
-  - **Sequence Gain over Covariates**: $\Delta\text{AUROC} = +0.2342$ (95% cluster CI `[+0.1379, +0.3241]`, one-sided $p < 0.001$)
+Tagged release for this README: **`v0.2.1-audit`** (earlier `v0.1.0` results were superseded; see *Changes since v0.1.0*).
 
-## Data Preparation
+---
 
-### 1. Frozen Core (Included — Runs Out of the Box)
-The repository includes the frozen 84-pair benchmark files:
-- `data/raw/strictly_matched_cohort.csv` (168 rows: 84 positives + 84 matched controls)
-- `data/raw/cohort_84_pairs.fa` (168 FASTA sequences)
+## Key results (all numbers reproducible with the commands below)
 
-With Python (`numpy`, `pandas`, `scikit-learn`, `scipy`), the core benchmarks run directly without external downloads:
+| Experiment | Script | Result |
+|---|---|---|
+| Matched cohort (84 pairs, 75 merged groups, 5-fold, seed 42) | `run_pair_aware_benchmark.py` | Covariates only 0.479 ± 0.069; dinucleotide 0.729 ± 0.048; 3-mer 0.717 ± 0.030; 4-mer 0.716 ± 0.057; within-pair permutation null 0.499 ± 0.041 |
+| Negative definition (same 84 positives; N1 matched ncRNA / N2a Ensembl HT lncRNA / N2b mRNA) | `run_negative_definition_benchmark.py`, `run_negative_covariate_controls.py` | Length+GC alone: N1 0.479, N2a 0.814, N2b 0.857 → unmatched negatives admit a length/GC shortcut |
+| Cross-species calibration of unmatched-negative models | `score_fasta_kmer.py`, `fetch_refseq_lnc.sh` | Arabidopsis-trained models over-call low-GC species (tomato, pepper) and under-call GC-rich rice; Arabidopsis RefSeq lncRNAs called at the in-domain FPR (control) |
+| Matching stability (10 without-replacement draws) | `run_matching_stability.py` | Out-of-species calibration depends on the draw (SD 0.15–0.25 in "position" units) |
+| **Matched-negative ensemble (3 ensembles × 10 draws)** | `run_matching_ensemble.py` | **Dinucleotide RF ensemble:** in-domain AUROC 0.76 ± 0.01; position (0 = like negatives, 1 = like positives): tomato +0.08, pepper +0.02, rice −0.01 → passed the pre-registered criterion (|position| ≤ 0.3 in 3/3 ensembles). 3-mer SVM ensemble failed (pepper +0.36, 0/3). |
+
+Experiments that retrain or audit EVlncRNA-net itself (gene-level re-split, crop test, cross-species
+EVlncRNA-net scoring) live in a separate working copy of the EVlncRNA-net repository and are not part of this repo.
+
+---
+
+## Repository layout
+
+| Path | Role |
+|---|---|
+| `utils.py` | Shared helpers, merged (Union-Find) groups, **central external-data paths** |
+| `run_cross_benchmark_rf_svm.py` | Shared feature extraction (dinucleotide/3-mer), models (RF, RBF-SVM), Set A/Set B loaders |
+| `rematch_set_B_clean.py` | Clean negative pool construction + rematching of the two mislabeled controls (already applied to the frozen cohort) |
+| `build_set_A_groups.py` | Gene-level groups for the EVlncRNA-net plant set (output tracked: `data/raw/set_A_groups.csv`) |
+| `run_pair_aware_benchmark.py` | Core matched-cohort benchmark |
+| `run_negative_definition_benchmark.py`, `run_negative_covariate_controls.py` | Negative-definition experiments |
+| `cross_species_kmer.py` | Train on Arabidopsis, test on other species (Set A) |
+| `fetch_refseq_lnc.sh` | Download RefSeq lncRNAs + background transcripts for a species |
+| `score_fasta_kmer.py` | Score any FASTA; call rates, position, GC gradient; optional species normalization (negative result, see notes) |
+| `run_matching_stability.py`, `run_matching_ensemble.py` | Draw stability and ensemble experiments |
+| `results/` | Reference outputs of the runs reported above |
+| `legacy/` | Superseded scripts (with-replacement matching, old controls, outdated Zenodo bundle). **Not maintained; may not run.** |
+
+---
+
+## Data preparation
+
+### 1. Included in the repo (runs out of the box)
+- `data/raw/strictly_matched_cohort.csv`, `data/raw/cohort_84_pairs.fa` — frozen 84-pair cohort
+- `data/raw/set_A_groups.csv` — gene-level groups for Set A (IDs only)
+- `data/raw/evlncrnas3_plant/evlncrnas3_ath.fa` — 178 NCBI sequences of EVLncRNAs 3.0 *Arabidopsis* records (fetched from NCBI)
+- `data/raw/evlncrnas3_plant/unresolved_ath.csv` — 59 EVLncRNAs 3.0 *Arabidopsis* records with neither AGI locus nor accession (see Limitations)
+
 ```bash
-python3 run_pair_aware_benchmark.py
-python3 evaluate_strictly_matched_signals.py
-python3 run_thermo_ablation_strictly_matched.py  # runs sequence vs. covariate ablation; thermodynamic models require Step 2
+python run_pair_aware_benchmark.py      # needs only the files above
 ```
 
-### 2. Optional Local Intermediate Files (Generated from Frozen Core)
-- **CD-HIT 80% sequence-identity clustering** (used by `run_final_controls.py`):
-  ```bash
-  cd-hit-est -i data/raw/cohort_84_pairs.fa -o data/raw/cohort_84_c80 -c 0.80 -n 5 -d 0
-  ```
-- **Thermodynamic features via Rust `ncrna_core`** (requires ViennaRNA `RNAfold` in `PATH`; used by `run_thermo_ablation_strictly_matched.py`):
-  ```bash
-  cargo run --release --manifest-path ncrna_core/Cargo.toml -- extract \
-    data/raw/cohort_84_pairs.fa data/raw/cohort_84_thermo_features.csv
-  ```
+### 2. External data (not tracked; place under `data/external/` and `data/raw/`)
+All scripts read external paths from `utils.py`; override with environment variables
+`PNC_EXTERNAL` (default `data/external`), `SET_A_DIR`, `REFSEQ_DIR` if needed.
 
-### 3. External Reference & Preliminary-Cohort Files (Not Tracked in Git)
-The full negative-pool resampling and ascertainment-bias audit scripts (`run_resampling_and_gatekeeper.py`, `run_multi_match_and_discarded_analysis.py`, `run_final_controls.py`, `test_ascertainment_bias.py`) require external reference annotations (excluded via `.gitignore`) and the preliminary 276-transcript feature table:
-- `data/raw/Araport11.gff3`: Ensembl Plants **release 63** TAIR10/Araport11 GFF3 annotation (`Arabidopsis_thaliana.TAIR10.63.gff3.gz`; expected attributes: `ID=`, `Parent=`, `biotype=`).
-- `data/raw/araport11_tx.fa`: Full Araport11 transcript FASTA from Ensembl Plants **release 63** (combined `Arabidopsis_thaliana.TAIR10.cdna.all.fa.gz` + `Arabidopsis_thaliana.TAIR10.ncrna.fa.gz`, or extracted via `gffread -w data/raw/araport11_tx.fa -g data/raw/TAIR10_genome.fa data/raw/Araport11.gff3`).
-- `data/raw/cohort_276_features_v2.csv`: Preliminary 276-transcript cohort (138 EVLncRNAs *Arabidopsis* candidate positives + 138 unmatched generic controls) profiled with `ncrna_core extract` (required for the 54 discarded-candidate breakdown, the 5 excluded `protein_coding` controls, and the ascertainment-bias test).
+**a) Araport11 transcripts and annotation (Ensembl Plants release 63)** → `data/raw/`
+```bash
+B=https://ftp.ensemblgenomes.ebi.ac.uk/pub/plants/release-63
+wget $B/gff3/arabidopsis_thaliana/Arabidopsis_thaliana.TAIR10.63.gff3.gz
+wget $B/fasta/arabidopsis_thaliana/cdna/Arabidopsis_thaliana.TAIR10.cdna.all.fa.gz
+wget $B/fasta/arabidopsis_thaliana/ncrna/Arabidopsis_thaliana.TAIR10.ncrna.fa.gz
+gunzip -c Arabidopsis_thaliana.TAIR10.63.gff3.gz > data/raw/Araport11.gff3
+gunzip -c Arabidopsis_thaliana.TAIR10.cdna.all.fa.gz Arabidopsis_thaliana.TAIR10.ncrna.fa.gz > data/raw/araport11_tx.fa
+grep -c '>' data/raw/araport11_tx.fa     # expected: 54013
+```
+Use exactly this method (cDNA + ncRNA concatenation). Other extraction routes (e.g. `gffread`) yield a different transcript set and therefore a different negative pool.
 
-## Data Sources & Audit Notes
-- **EVLncRNAs 3.0:** Plant data retrieved from [EVLncRNAs](https://www.sdklab-biophys.com/EVLncRNAs/) (Nov 2026). Third-party raw files (`.zip`, `.xls`, `lncRNA_plant.csv`) are excluded from tracking; download directly from the source into `data/raw/evlncrnas3_plant/`.
-- **Version Note:** Results in tag `v0.1.0` (with-replacement matching) are superseded by the `v0.2.1-audit` release (strictly matched non-replacement cohorts, audited leakage exclusion, 10-fold dinucleotide RF ensemble).
+**b) EVLncRNAs 3.0 plant table** → `data/raw/evlncrnas3_plant/`
+Download the plant data archive (`EVLncRNAs3_plant_data.zip`) from https://www.sdklab-biophysics-dzu.net/EVLncRNAs3/ (Download page), then:
+```bash
+unzip EVLncRNAs3_plant_data.zip -d data/raw/evlncrnas3_plant/
+python -c "import pandas as pd; pd.read_excel('data/raw/evlncrnas3_plant/lncRNA_plant.xls').to_csv('data/raw/evlncrnas3_plant/lncRNA_plant.csv', index=False)"   # needs xlrd
+```
+Not redistributed here; follow the database's terms of use. Record your download date.
+
+**c) Set A: EVlncRNA-net plant dataset** → `data/external/evlncrna_net_plant/`
+```bash
+git clone --depth 1 https://github.com/rice1ee/EVlncRNA_net /tmp/EVlncRNA_net
+mkdir -p data/external && cp -r /tmp/EVlncRNA_net/EVLncRNA-net/dataset/plant data/external/evlncrna_net_plant
+```
+Expected files: `plant_train.fa`, `plant_train_label`, `plant_test.fa`, `plant_test_label`.
+
+**d) RefSeq lncRNA query sets** → `data/external/refseq/`
+```bash
+for X in "GCF_000001735.4 ath" "GCF_036512215.1 tomato" "GCF_002878395.1 pepper" \
+         "GCF_034140825.1 rice" "GCF_902167145.1 maize"; do
+  set -- $X; bash fetch_refseq_lnc.sh $1 data/external/refseq/refseq_$2 1000
+done
+```
+Each folder gets `lnc_1000.fa` (1000 lncRNAs ≥200 nt, seed 42) and `bg_2000.fa` (2000 background transcripts of all types, seed 7, disjoint from the lncRNA sample).
+Assemblies: TAIR10.1, SLM_r2.1, UCD10Xv1.1, ASM3414082v1, Zm-B73-REFERENCE-NAM-5.0.
+
+---
+
+## Running the main experiments
+```bash
+python run_pair_aware_benchmark.py
+python run_matching_stability.py          # ~15–20 min (pool construction parses the GFF)
+python run_matching_ensemble.py           # ~15–25 min
+python score_fasta_kmer.py --fasta data/external/refseq/refseq_pepper/lnc_1000.fa --label "pepper | Set A"
+python score_fasta_kmer.py --fasta data/external/refseq/refseq_pepper/lnc_1000.fa --label "pepper | Set B" --train setB
+```
+Set `SHOW_WARNINGS=1` to surface library warnings (silenced by default for readable output).
+
+### Reproducibility
+- All randomness is seeded (CV seed 42; draw seeds 1000+ for stability, 5000+ for ensembles; RefSeq sampling seeds 42/7). Re-runs should match `results/` exactly.
+- Environment: `requirements.lock` (pip freeze of the environment used).
+- Verified by a clean-clone reproduction of `run_pair_aware_benchmark.py` (identical output).
+
+---
+
+## Limitations
+- **EVLncRNAs exclusion is incomplete for 59 records** (e.g. APOLO, ASCO, ELENA1) that have neither an AGI locus nor an accession in EVLncRNAs 3.0; they are excluded only if they overlap Set A positives (12-mer ≥ 0.5). Listed in `unresolved_ath.csv`.
+- Homology between different loci (paralogs) below the 12-mer containment threshold is not controlled.
+- No functionally validated pepper or Solanaceae lncRNAs are available; out-of-species results measure **calibration** (call rates relative to in-domain FPR/sensitivity), not accuracy. In new species, rank-based use is recommended over a fixed threshold (ensemble FPR at 0.5 is ~0.38).
+- A residual low-GC preference remains in pepper for the dinucleotide RF ensemble (GC Q1−Q4 call-rate difference +0.17).
+- Query sets come from a single source (RefSeq Gnomon lncRNA models).
+- Species-background z-normalization was tested and **rejected** (did not fix calibration, did not flatten the GC gradient, did not improve maize AUROC); kept in `score_fasta_kmer.py --normalize` for transparency.
+
+## Changes since v0.1.0
+- Negative matching was with replacement (84 rows, 75 unique controls); evaluation now uses merged groups, and new draws are without replacement.
+- Two controls were identical to EVLncRNAs functional lncRNAs (AT2G42388.1, AT4G30975.3); rematched.
+- Headline numbers changed accordingly (e.g. dinucleotide 0.739 → 0.729; covariates 0.488 → 0.479). The previously reported ΔAUROC (+0.234) predates the label fix and has not been recomputed.
+- Superseded scripts moved to `legacy/`.

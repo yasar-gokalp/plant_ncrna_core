@@ -15,8 +15,8 @@ Eşikler: RF/EVlncRNA-net p>=0.5, SVM decision>=0.
 --train setB: eşleştirilmiş Set B ile eğitir (Ath FPR/Sens referansı Set B'nin 5-kat birleşik-gruplu CV'sinden).
 
 Çalıştırma (plant_ncrna_core kökünden):
-  python score_fasta_kmer.py --fasta /data/dicot/tomato_lnc.fa --label "Domates HT lncRNA" \
-      [--evnet /data/dicot/tomato_lnc_evnet.csv]
+  python score_fasta_kmer.py --fasta data/external/refseq/refseq_tomato/lnc_1000.fa --label "Domates HT lncRNA" \
+      [--evnet data/external/refseq/refseq_tomato/lnc_1000_evnet.csv]
 """
 import argparse
 import os
@@ -92,7 +92,7 @@ def main():
                     help="Opsiyonel: FPR'ı yalnız bu id'lerdeki negatiflerde de raporla (ör. Ath HT lncRNA listesi)")
     ap.add_argument("--normalize", action="store_true",
                     help="Tür-göreli özellikler: her set kendi türünün arka plan transkriptlerine göre z-skorlanır")
-    ap.add_argument("--train-bg", default="/data/dicot/refseq_ath/bg_2000.fa",
+    ap.add_argument("--train-bg", default=os.path.join(R.REFSEQ_DIR, "refseq_ath", "bg_2000.fa"),
                     help="Eğitim türünün (Ath) arka plan FASTA'sı (--normalize ile)")
     ap.add_argument("--query-bg", default=None, help="Sorgu türünün arka plan FASTA'sı (--normalize ile zorunlu)")
     ap.add_argument("--query-labels", default=None,

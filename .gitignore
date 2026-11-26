@@ -24,3 +24,6 @@ ncrna_core/target/
 data/raw/evlncrnas3_plant/*.zip
 data/raw/evlncrnas3_plant/*.xls
 data/raw/evlncrnas3_plant/lncRNA_plant.csv
+
+# Harici veriler (README > Data preparation)
+data/external/

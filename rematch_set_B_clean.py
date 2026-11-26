@@ -20,7 +20,7 @@ GFF_PATH = "data/raw/Araport11.gff3"
 FASTA_PATH = "data/raw/araport11_tx.fa"
 COHORT_CSV = "data/raw/strictly_matched_cohort.csv"
 COHORT_FA = "data/raw/cohort_84_pairs.fa"
-SET_A_DIR = "/home/yasar/Desktop/EVlncRNA_net/EVLncRNA-net/dataset/plant"
+from utils import SET_A_DIR
 
 TARGET_BAD_NEGS = {"AT2G42388.1", "AT4G30975.3"}
 K = 12

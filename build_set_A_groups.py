@@ -2,7 +2,7 @@
 build_set_A_groups.py - Generate gene-level grouping table for Set A (EVlncRNA-net plant dataset).
 
 Outputs:
-    /home/yasar/Desktop/plant_ncrna_core/data/raw/set_A_groups.csv
+    data/raw/set_A_groups.csv
     Columns: id, label, species, group
 """
 
@@ -15,8 +15,8 @@ from collections import Counter
 
 import pandas as pd
 
-EVLNCRNA_DIR = "/home/yasar/Desktop/EVlncRNA_net/EVLncRNA-net/dataset/plant"
-OUT_CSV = "/home/yasar/Desktop/plant_ncrna_core/data/raw/set_A_groups.csv"
+from utils import SET_A_DIR as EVLNCRNA_DIR
+OUT_CSV = "data/raw/set_A_groups.csv"
 K = 12
 KMER_OVERLAP_THRESHOLD = 0.5
 

@@ -2,7 +2,7 @@
 # fetch_refseq_lnc.sh — Bir RefSeq assembly'sinden lncRNA transkriptlerini indirir ve
 # >=200 nt olanlardan sabit tohumla N tanesini örnekler.
 # Kullanım: bash fetch_refseq_lnc.sh <GCF_accession> <çıktı_klasörü> [N=1000]
-# Örnek:    bash fetch_refseq_lnc.sh GCF_034140825.1 /data/dicot/rice_refseq 1000
+# Örnek:    bash fetch_refseq_lnc.sh GCF_034140825.1 data/external/refseq/refseq_rice 1000
 set -euo pipefail
 ACC=$1; OUT=$2; N=${3:-1000}
 PY=${PY:-$HOME/Desktop/EVlncRNA_net/EVLncRNA-net/venv/bin/python}

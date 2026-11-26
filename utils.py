@@ -1,6 +1,11 @@
 import os
 import numpy as np
 
+# Harici (repoda izlenmeyen) veriler için merkezi yollar. Ortam değişkeniyle değiştirilebilir.
+EXTERNAL_DIR = os.environ.get("PNC_EXTERNAL", "data/external")
+SET_A_DIR = os.environ.get("SET_A_DIR", os.path.join(EXTERNAL_DIR, "evlncrna_net_plant"))
+REFSEQ_DIR = os.environ.get("REFSEQ_DIR", os.path.join(EXTERNAL_DIR, "refseq"))
+
 
 def clean_id(raw_id):
     """Normalize transcript/gene identifiers from FASTA headers, GFF3, or CSV tables."""

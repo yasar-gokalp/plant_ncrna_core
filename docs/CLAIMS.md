@@ -114,6 +114,13 @@ Savunma notları (beklenen itirazlar ve cevapları): [`docs/DEFENSE_NOTES.md`](D
   | 4 kovaryatta eşleştirilmiş (N1, v1) | Anotasyon sınıfı, genomik bağlam | dizi dışı kovaryat modeli 0,84 (C1) |
   | Bağlam × biyotipte eşleştirilmiş (v2) | Uzunluk | 4 kovaryat modeli 0,68 ≈ dizi modeli 0,685 (V2-1b) |
 
+- **Tanım notu:** "İntergenik" burada "hiçbir protein kodlayan genle örtüşmeyen" demektir, "genlerden uzak"
+  değil: intergenik pozitiflerin 50/66'sı (%76) bir kodlayan gene 1 kb'den yakın (medyan 292 bp);
+  v2 negatiflerinde 86/126 (%68, medyan 588 bp). Sınıflandırma `kill_tests/context_spotcheck.py` ile
+  listelenir. Bağımsız kaynakla (ThaleMine/Araport11 açıklamaları) 3 lokus karşılaştırıldı: AT2G32315 antisense
+  (Araport11: "Natural antisense transcript overlaps with AT2G32310") doğrulandı; AT1G18745 intergenik ile tutarlı
+  (örtüşme notu yok); AT4G15242 belirsiz (bizde AT4G15245'e antisense; Araport11 açıklaması yalnız "other_RNA" —
+  eski TAIR lokuslarında örtüşme notu yazılmamış olabilir). Sistematik doğrulama yapılmadı.
 - **Düzey:** Üç bağımsız negatif tasarımında ön kayıtlı testlerle.
 - **Sınırlılık:** Yalnız Arabidopsis ve 84 pozitif. Biyotip kısayolu kısmen anotasyon tarihini
   (iyi çalışılmış eski TAIR lokusları) yansıtıyor olabilir; bu, "hangi lncRNA'lar fonksiyonel etiketi

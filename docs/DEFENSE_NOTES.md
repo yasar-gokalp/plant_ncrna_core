@@ -53,6 +53,8 @@ değişiyor (biberde çağrı oranı 0,84 → 0,17).
 
 **7. "Anotasyon modeli 0,85 veriyorsa, belki anotasyon özellikleri gerçekten fonksiyonu yansıtıyor?"**
 Kısmen yansıtıyor olabilir: fonksiyonel lncRNA'ların daha çok intergenik olması biyolojik olabilir.
+(Not: "intergenik" bizim tanımımızda "kodlayan genle örtüşmeyen" demek; intergenik pozitiflerin %76'sı bir
+kodlayan gene 1 kb'den yakın, yani çoğu gen-komşusu lokus.)
 Ama en güçlü özellik biyotip ("ncRNA" ve "lncRNA" ayrımı, tek başına 0,83) ve bu büyük ölçüde anotasyon
 tarihini yansıtıyor: pozitifler çoğunlukla eski TAIR döneminde tanımlanmış, iyi çalışılmış lokuslar.
 Bu da "hangi lncRNA'ların çalışılıp fonksiyon etiketi aldığı" sorusunda bir seçilim yanlılığına işaret

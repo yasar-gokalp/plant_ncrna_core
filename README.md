@@ -180,6 +180,7 @@ otherwise. See [`kill_tests/README.md`](kill_tests/README.md).
 - The N1 comparison EVlncRNA-net vs dinucleotide RF (Δ −0.009 [−0.068, +0.051]) predates the homology-aware grouping (75 vs 74 groups); the one homologous pair was present in both arms.
 - No validated pepper or Solanaceae lncRNAs; cross-species results measure calibration, not accuracy. Cross-species over-calling persists in query subsets length/GC-matched to the Arabidopsis positives (pepper 0.57 → 0.52), so it is not explained by GC alone; the Arabidopsis RefSeq control is shorter (median 342 nt) than the other species' queries (950–1320 nt).
 - The EVlncRNA-net test set is 90% *Arabidopsis*; EVlncRNA-net was retrained with a single seed.
+- "Intergenic" means "not overlapping any protein-coding gene", not "far from genes": 76% of intergenic positives lie within 1 kb of a coding gene (median 292 bp). The context classifier (`annotation_context.py`) was spot-checked against ThaleMine/Araport11 descriptions for 3 loci (1 confirmed antisense, 1 consistent intergenic, 1 inconclusive) but not systematically validated; `kill_tests/context_spotcheck.py` lists loci for manual checking.
 - No independent external validation yet (protocol block F).
 
 ## Changes

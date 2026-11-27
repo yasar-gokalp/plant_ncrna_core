@@ -13,8 +13,18 @@ B=https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/$P
 D=$(curl -s "$B/" | grep -o "${ACC}[^/\"]*" | head -1)
 [ -z "$D" ] && { echo "Assembly klasörü bulunamadı: $B"; exit 1; }
 echo "== $D"
-[ -f "${D}_rna.fna" ] || { wget -q "$B/$D/${D}_rna.fna.gz"; gunzip -f "${D}_rna.fna.gz"; }
-[ -f "${D}_genomic.gff" ] || { wget -q "$B/$D/${D}_genomic.gff.gz"; gunzip -f "${D}_genomic.gff.gz"; }
+# Yarım indirme koruması: önce .part'a indir, gzip -t ile doğrula, sonra aç ve atomik taşı.
+# (Kesilen bir indirmeden kalan bozuk .gz / yarım açılmış dosya artık sessizce kullanılmaz.)
+fetch() {  # $1 = hedef açık dosya adı (ör. X_rna.fna)
+  local f=$1
+  [ -s "$f" ] && return 0
+  rm -f "$f.gz" "$f.gz.part" "$f.tmp"
+  wget -q -O "$f.gz.part" "$B/$D/$f.gz"
+  gzip -t "$f.gz.part" || { echo "Bozuk indirme: $f.gz (tekrar çalıştırın)"; rm -f "$f.gz.part"; exit 1; }
+  gunzip -c "$f.gz.part" > "$f.tmp" && mv "$f.tmp" "$f" && rm -f "$f.gz.part"
+}
+fetch "${D}_rna.fna"
+fetch "${D}_genomic.gff"
 
 grep -P '\tlnc_RNA\t|ncrna_class=lncRNA' "${D}_genomic.gff" | grep -o 'transcript_id=[^;]*' \
   | cut -d= -f2 | sort -u > lnc_ids.txt

@@ -7,7 +7,7 @@ claim that *sequence composition distinguishes experimentally characterized plan
 annotation-matched ncRNA controls*, together with the cross-species calibration experiments
 (Arabidopsis → tomato, pepper, rice) that motivate a matched-negative, multi-draw ensemble.
 
-Tagged release for this README: **`v0.2.1-audit`** (earlier `v0.1.0` results were superseded; see *Changes since v0.1.0*).
+Tagged release for this README: **`v0.2.3`** (earlier `v0.1.0` results were superseded; see *Changes since v0.1.0*).
 
 ---
 
@@ -45,6 +45,19 @@ EVlncRNA-net scoring) live in a separate working copy of the EVlncRNA-net reposi
 
 ---
 
+## Environment
+
+```bash
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.lock --extra-index-url https://download.pytorch.org/whl/cpu
+export PY=$(which python)    # fetch_refseq_lnc.sh uses $PY; set it again in every new terminal
+```
+`requirements.lock` is the full pip freeze of the environment used (includes `torch`, which only the
+separate EVlncRNA-net experiments need). All commands below assume this environment is active.
+
+---
+
 ## Data preparation
 
 ### 1. Included in the repo (runs out of the box)
@@ -77,7 +90,7 @@ Use exactly this method (cDNA + ncRNA concatenation). Other extraction routes (e
 Download the plant data archive (`EVLncRNAs3_plant_data.zip`) from https://www.sdklab-biophysics-dzu.net/EVLncRNAs3/ (Download page), then:
 ```bash
 unzip EVLncRNAs3_plant_data.zip -d data/raw/evlncrnas3_plant/
-python -c "import pandas as pd; pd.read_excel('data/raw/evlncrnas3_plant/lncRNA_plant.xls').to_csv('data/raw/evlncrnas3_plant/lncRNA_plant.csv', index=False)"   # needs xlrd
+python -c "import pandas as pd; pd.read_excel('data/raw/evlncrnas3_plant/lncRNA_plant.xls').to_csv('data/raw/evlncrnas3_plant/lncRNA_plant.csv', index=False)"   # needs python-calamine (in requirements.lock)
 ```
 Not redistributed here; follow the database's terms of use. Record your download date.
 
@@ -95,6 +108,7 @@ for X in "GCF_000001735.4 ath" "GCF_036512215.1 tomato" "GCF_002878395.1 pepper"
   set -- $X; bash fetch_refseq_lnc.sh $1 data/external/refseq/refseq_$2 1000
 done
 ```
+Downloads go to a `.part` file and are checked with `gzip -t` before use, so an interrupted run can simply be restarted.
 Each folder gets `lnc_1000.fa` (1000 lncRNAs ≥200 nt, seed 42) and `bg_2000.fa` (2000 background transcripts of all types, seed 7, disjoint from the lncRNA sample).
 Assemblies: TAIR10.1, SLM_r2.1, UCD10Xv1.1, ASM3414082v1, Zm-B73-REFERENCE-NAM-5.0.
 
@@ -113,7 +127,10 @@ Set `SHOW_WARNINGS=1` to surface library warnings (silenced by default for reada
 ### Reproducibility
 - All randomness is seeded (CV seed 42; draw seeds 1000+ for stability, 5000+ for ensembles; RefSeq sampling seeds 42/7). Re-runs should match `results/` exactly.
 - Environment: `requirements.lock` (pip freeze of the environment used).
-- Verified by a clean-clone reproduction of `run_pair_aware_benchmark.py` (identical output).
+- Verified by a clean-clone reproduction from scratch (fresh clone + all data-preparation steps above):
+  `run_pair_aware_benchmark.py`, `run_matching_stability.py` and `run_matching_ensemble.py` reproduce
+  `results/` exactly (maximum absolute difference 0); RefSeq query mean GC: Arabidopsis 0.393,
+  tomato 0.356, pepper 0.368, rice 0.492.
 
 ---
 
@@ -130,3 +147,4 @@ Set `SHOW_WARNINGS=1` to surface library warnings (silenced by default for reada
 - Two controls were identical to EVLncRNAs functional lncRNAs (AT2G42388.1, AT4G30975.3); rematched.
 - Headline numbers changed accordingly (e.g. dinucleotide 0.739 → 0.729; covariates 0.488 → 0.479). The previously reported ΔAUROC (+0.234) predates the label fix and has not been recomputed.
 - Superseded scripts moved to `legacy/`.
+- v0.2.3: README environment section and `python-calamine` dependency; interruption-safe downloads in `fetch_refseq_lnc.sh`.

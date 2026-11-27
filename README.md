@@ -6,7 +6,7 @@ This repository contains the data-preparation, benchmarking and audit code behin
 functional plant lncRNA prediction, plus a pre-registered kill-test suite that was run against our own
 positive claim and withdrew it.
 
-Tagged release for this README: **`v0.3.0`** (see *Changes*). Claim ledger: [`docs/CLAIMS.md`](docs/CLAIMS.md).
+Tagged release for this README: **`v0.3.1`** (see *Changes*). Claim ledger: [`docs/CLAIMS.md`](docs/CLAIMS.md).
 Kill-test protocol (criteria fixed before running, with all amendments): [`docs/kill_test_protocol.md`](docs/kill_test_protocol.md).
 
 ---
@@ -181,6 +181,9 @@ otherwise. See [`kill_tests/README.md`](kill_tests/README.md).
 - No independent external validation yet (protocol block F).
 
 ## Changes
+**v0.3.1** (27 Nov 2026) — final kill-test protocol (all amendments and results) in `docs/`; `results/cross_species_results.csv`
+regenerated with the EVlncRNA-net scores included (set `EVNET_SCORES` to the score file from the EVlncRNA-net working copy).
+
 **v0.3.0** (27 Nov 2026)
 - Pre-registered kill-test suite (`kill_tests/`, `docs/kill_test_protocol.md`); results in `results/kill_tests/`.
 - Fixes found by the kill tests: FASTA validation and ACGT-only k-mer normalisation (A4); homology-aware CV

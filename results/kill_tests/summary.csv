@@ -1,0 +1,11 @@
+test,sonuc,detay,commit,zaman
+A6 Özellik doğruluğu,GEÇTİ,"elle hesapla birebir, toplam=1",7a3a1a5,2026-11-27T19:00:21
+A4 Uç girdiler,KALDI,"3/10 durum doğru; kalan: N içeren (%30 N), IUPAC (R/Y, %30), <200 nt (150 nt), boş dizi, yinelenen ID, başlıksız dizi, pipe başlık ID çakışması",7a3a1a5,2026-11-27T19:00:22
+B6 Yinelenen dizi,GEÇTİ,0 çift,7a3a1a5,2026-11-27T19:00:26
+B1 Fold içi örtüşme,KALDI,"lokus 0, 12-mer 62 (benzersiz çift 2); bkz. b1_fold_overlap_hits.csv",7a3a1a5,2026-11-27T19:00:29
+A5 Skor tutarlılığı,GEÇTİ,Dinük RF: sıra+ID 0.0e+00 | tekrar 0.0e+00 | tek tek 2.2e-16 | 3-mer RF: sıra+ID 0.0e+00 | tekrar 0.0e+00 | tek tek 1.1e-16 | 3-mer SVM: sıra+ID 0.0e+00 | tekrar 0.0e+00 | tek tek 2.2e-16 | CLI score_fasta_kmer: maks fark 0.0e+00 (300 dizi),7a3a1a5,2026-11-27T19:01:27
+A4 Uç girdiler,GEÇTİ,10/10 durum doğru,f7f833a,2026-11-27T19:10:47
+A6 Özellik doğruluğu,GEÇTİ,"elle hesapla birebir, toplam=1",f7f833a,2026-11-27T19:10:48
+B1 Fold içi örtüşme,GEÇTİ,"3 şemada 0 lokus, 0 çift",f7f833a,2026-11-27T19:10:51
+B3 Sorgu setlerinde pozitif,GEÇTİ,skorlanan kümede 0 eşleşme (aşama 1: 0),f7f833a,2026-11-27T19:11:18
+A5 Skor tutarlılığı,GEÇTİ,Dinük RF: sıra+ID 0.0e+00 | tekrar 0.0e+00 | tek tek 2.2e-16 | 3-mer RF: sıra+ID 0.0e+00 | tekrar 0.0e+00 | tek tek 1.1e-16 | 3-mer SVM: sıra+ID 0.0e+00 | tekrar 0.0e+00 | tek tek 2.2e-16 | CLI score_fasta_kmer: maks fark 0.0e+00 (300 dizi),f7f833a,2026-11-27T19:11:43

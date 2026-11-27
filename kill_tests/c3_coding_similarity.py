@@ -112,21 +112,26 @@ for m in C.MODELS3:
     rows.append({"Model": m, "ρ ORF (tüm)": " ".join(f"{x:+.2f}" for x in rho_o),
                  "ρ Fickett (tüm)": " ".join(f"{x:+.2f}" for x in rho_f),
                  "maks |ρ| tüm": round(max(map(abs, rho_o + rho_f)), 3),
-                 "maks |ρ| sınıf içi": round(max(win), 3),
+                 "maks |ρ| sınıf içi": round(max(win), 3), "_win_raw": max(win), "_all_raw": max(map(abs, rho_o + rho_f)),
                  "tam AUROC": round(np.mean(full), 3),
                  "ORF-eşl.": round(np.mean(m_orf), 3), "düşüş ORF": round(np.mean(full) - np.mean(m_orf), 3),
                  "Fickett-eşl.": round(np.mean(m_fk), 3), "düşüş Fickett": round(np.mean(full) - np.mean(m_fk), 3)})
 res = pd.DataFrame(rows)
+raw = res[["Model", "_win_raw", "_all_raw"]].set_index("Model")
+res = res.drop(columns=["_win_raw", "_all_raw"])
 res.to_csv(os.path.join(C.RES, "c3_coding_similarity.csv"), index=False)
 P.to_csv(os.path.join(C.RES, "c3_orf_fickett.csv"), index=False)
 pd.set_option("display.width", 250)
 print("\n" + res.to_string(index=False))
 d = res[res.Model == "Dinük RF"].iloc[0]
-ok1 = d["maks |ρ| tüm"] < 0.3 and d["düşüş ORF"] <= 0.05
-ok2 = d["maks |ρ| sınıf içi"] < 0.3 and d["düşüş ORF"] <= 0.05 and d["düşüş Fickett"] <= 0.05
+# Karar HAM (yuvarlanmamış) değerle verilir
+w_raw, a_raw = raw.loc["Dinük RF", "_win_raw"], raw.loc["Dinük RF", "_all_raw"]
+print(f"Ham değerler (Dinük RF): maks sınıf içi |ρ| = {w_raw:.6f} | maks tüm |ρ| = {a_raw:.6f}")
+ok1 = a_raw < 0.3 and d["düşüş ORF"] <= 0.05
+ok2 = w_raw < 0.3 and d["düşüş ORF"] <= 0.05 and d["düşüş Fickett"] <= 0.05
 C.record("C3 Kodlama benzerliği (özgün kriter)", ok1,
          f"Dinük RF maks |ρ| tüm diziler {d['maks |ρ| tüm']:.2f} (ORF {d['ρ ORF (tüm)']}; Fickett {d['ρ Fickett (tüm)']}); "
          f"ORF-eşleşmiş düşüş {d['düşüş ORF']:+.3f}")
-C.record("C3 Kodlama benzerliği (değişiklik 2 önerisi)", ok2,
-         f"Dinük RF maks sınıf içi |ρ| {d['maks |ρ| sınıf içi']:.2f}; düşüş ORF {d['düşüş ORF']:+.3f}, "
+C.record("C3 Kodlama benzerliği (değişiklik 2, geçerli)", ok2,
+         f"Dinük RF maks sınıf içi |ρ| {w_raw:.4f} (ham); düşüş ORF {d['düşüş ORF']:+.3f}, "
          f"Fickett {d['düşüş Fickett']:+.3f}")

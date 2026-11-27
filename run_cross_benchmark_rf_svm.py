@@ -24,6 +24,8 @@ Yollar ortam değişkenleriyle değiştirilebilir: SET_A_DIR, SET_A_GROUPS, SET_
 """
 import itertools
 import os
+import re
+import sys
 import warnings
 
 import numpy as np
@@ -52,20 +54,51 @@ rng = np.random.default_rng(42)
 
 
 # ---------- veri ----------
+MIN_LEN = 200
+_NON_ACGT = re.compile(r"[^ACGT]")
+
+
+def _warn(msg):
+    # stderr'e yazılır: warnings.filterwarnings("ignore") ile susturulamaz (öldürme testi A4).
+    print(f"UYARI [read_fasta]: {msg}", file=sys.stderr, flush=True)
+
+
 def read_fasta(path):
-    seqs, cur = {}, None
-    for line in open(path):
-        line = line.strip()
-        if not line:
-            continue
-        if line.startswith(">"):
-            h = line[1:].split()[0]
-            parts = h.split("|")
-            cur = parts[3] if len(parts) >= 4 else h
-            seqs[cur] = []
-        else:
-            seqs[cur].append(line.upper())
-    return {k: "".join(v).replace("U", "T") for k, v in seqs.items()}
+    """FASTA okur -> {id: dizi (büyük harf, U->T)}.
+    Başlıksız dizi satırı -> ValueError. Yinelenen ID (son kayıt tutulur), boş dizi, ACGT dışı karakter
+    ve <200 nt diziler için stderr'e uyarı yazar (davranış değişmez; skorlar ACGT dışı k-mer'leri saymaz)."""
+    seqs, cur, dups = {}, None, []
+    with open(path) as fh:
+        for ln, line in enumerate(fh, 1):
+            line = line.strip()
+            if not line:
+                continue
+            if line.startswith(">"):
+                h = line[1:].split()[0]
+                parts = h.split("|")
+                cur = parts[3] if len(parts) >= 4 else h
+                if cur in seqs:
+                    dups.append(cur)
+                seqs[cur] = []
+            else:
+                if cur is None:
+                    raise ValueError(f"{path}: {ln}. satırda başlıksız dizi — FASTA kaydı '>' ile başlamalı")
+                seqs[cur].append(line.upper())
+    out = {k: "".join(v).replace("U", "T") for k, v in seqs.items()}
+    name = os.path.basename(path)
+    if dups:
+        _warn(f"{name}: {len(dups)} yinelenen ID; yalnız son kayıt tutuldu (ör. {sorted(set(dups))[:3]})")
+    empty = [k for k, v in out.items() if not v]
+    if empty:
+        _warn(f"{name}: {len(empty)} boş dizi; skorları anlamsız (ör. {empty[:3]})")
+    bad = {k: len(_NON_ACGT.findall(v)) / len(v) for k, v in out.items() if v and _NON_ACGT.search(v)}
+    if bad:
+        _warn(f"{name}: {len(bad)} dizide ACGT dışı karakter (en yüksek oran %{100 * max(bad.values()):.0f}); "
+              f"bu k-mer'ler sayılmaz, frekanslar geçerli k-mer'lere göre normalize edilir")
+    short = [k for k, v in out.items() if 0 < len(v) < MIN_LEN]
+    if short:
+        _warn(f"{name}: {len(short)} dizi <{MIN_LEN} nt (lncRNA tanımı dışında; skor güvenilir değil)")
+    return out
 
 
 def load_set_A():
@@ -102,7 +135,10 @@ def kfreq(seq, kmers, k):
         j = idx.get(seq[i:i + k])
         if j is not None:
             v[j] += 1
-    return v / max(len(seq) - k + 1, 1)
+    # Geçerli (yalnız ACGT) k-mer sayısına göre normalize: ACGT dışı karakter yoksa bu sayı
+    # len(seq)-k+1'e eşittir ve sonuç önceki sürümle birebir aynıdır (öldürme testi A4).
+    tot = v.sum()
+    return v / (tot if tot > 0 else 1)
 
 
 def features(df):

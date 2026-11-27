@@ -77,6 +77,7 @@ def main():
     X_cov = cohort[['length', 'gc', 'exon_count', 'isoform_count']].values
     X_k2, X_k3, X_k4 = extract_kmer_matrices(cohort, tx_seqs)
     y = cohort['label'].values
+    cohort['seq'] = [tx_seqs.get(t, "").replace('U', 'T') for t in cohort['id']]  # homolog çiftler birleşsin (B1)
     pair_groups = merged_groups(cohort, n_pairs=n_pairs)
     print(f"Merged pair-aware CV groups: {len(np.unique(pair_groups))} independent groups (from {n_pairs} pairs)")
 

@@ -35,10 +35,10 @@ H = pd.DataFrame(rows, columns=["tür", "sorgu", "pozitif", "sorgu->poz", "poz->
 H.to_csv(os.path.join(C.RES, "b3_query_positive_overlap.csv"), index=False)
 for sp in Q:
     h = H[H["tür"] == sp]
-    print(f"{sp:7s}: aşama 1 {h.sorgu.nunique()} sorgu | aşama 2 (skorlanan) {h[h.skorlanıyor].sorgu.nunique()} sorgu")
+    print(f"{sp:7s}: aşama 1 {h.sorgu.nunique()} sorgu | aşama 2 (skorlanan) {h[h['skorlanıyor'].astype(bool)].sorgu.nunique()} sorgu")
 if len(H):
     print(H.head(20).to_string(index=False))
-n2 = H[H.skorlanıyor].sorgu.nunique() if len(H) else 0
+n2 = H[H["skorlanıyor"].astype(bool)].sorgu.nunique() if len(H) else 0
 ok = n2 == 0
 C.record("B3 Sorgu setlerinde pozitif", ok,
          f"skorlanan kümede {n2} eşleşme (aşama 1: {H.sorgu.nunique() if len(H) else 0})")

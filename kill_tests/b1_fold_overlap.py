@@ -5,9 +5,9 @@ Yayımlanan üç değerlendirme şemasının her fold'unda ve her çekilişinde,
 sayılır. Containment iki yönlü maksimum alınır (kısa dizinin uzun diziye gömülmesi de yakalanır;
 repodaki leaked_mask'tan daha katı).
 Şemalar:
-  - topluluk: run_matching_ensemble.run_ensemble ile birebir aynı fold kurgusu (3 topluluk × 10 çekiliş × 5 fold)
+  - topluluk: run_matching_ensemble.ensemble_folds (betiğin kendisi çağrılır) (3 topluluk × 10 çekiliş × 5 fold)
   - stabilite: run_matching_stability.evaluate (10 çekiliş, StratifiedGroupKFold, tohum 42)
-  - orig: eşleştirilmiş kohort, birleşik gruplar (Set B iç CV)
+  - orig: eşleştirilmiş kohort, utils.merged_groups (Set B iç CV; betiğin kendisi çağrılır)
 Kriter: tüm şemalarda 0 lokus, 0 çift.
 """
 import os
@@ -15,7 +15,9 @@ import os
 import _common as C
 import numpy as np
 import pandas as pd
-from sklearn.model_selection import KFold, StratifiedGroupKFold
+from sklearn.model_selection import StratifiedGroupKFold
+
+import run_matching_ensemble as ME
 
 R, ST = C.R, C.ST
 cohort, pos = C.load_cohort()
@@ -54,7 +56,7 @@ def check(label, tr, te, hits):
 hits, n_checks = [], {}
 # topluluk
 for e, draws in ens.items():
-    for k, (tr_i, te_i) in enumerate(KFold(5, shuffle=True, random_state=42).split(np.arange(n))):
+    for k, (tr_i, te_i) in enumerate(ME.ensemble_folds(pos)):   # yayımlanan kodun fold'u
         te_neg = sorted({d.id.iloc[i] for d in draws for i in te_i})
         te = list(pos.id.iloc[te_i]) + te_neg
         bad = set(te_neg)

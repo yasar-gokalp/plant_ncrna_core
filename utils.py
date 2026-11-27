@@ -1,4 +1,6 @@
 import os
+from collections import Counter, defaultdict
+
 import numpy as np
 
 # Harici (repoda izlenmeyen) veriler için merkezi yollar. Ortam değişkeniyle değiştirilebilir.
@@ -45,8 +47,56 @@ def load_fasta(fasta_path):
     return tx_seqs
 
 
+def homology_groups(seqs, k=12, t=0.5):
+    """Dizileri, iki yönlü 12-mer containment >= t olanları birleştirerek (Union-Find) gruplar.
+    Öldürme testi B1: farklı lokuslardaki homolog diziler CV'de ayrı fold'lara düşmemeli."""
+    n = len(seqs)
+    ks = [{s[i:i + k] for i in range(len(s) - k + 1)} for s in seqs]
+    idx = defaultdict(list)
+    for i, kk in enumerate(ks):
+        for m in kk:
+            idx[m].append(i)
+    parent = list(range(n))
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    for i, kk in enumerate(ks):
+        c = Counter(j for m in kk for j in idx[m] if j > i)
+        for j, sh in c.items():
+            if max(sh / max(1, len(kk)), sh / max(1, len(ks[j]))) >= t:
+                ri, rj = find(i), find(j)
+                if ri != rj:
+                    parent[rj] = ri
+    roots = [find(i) for i in range(n)]
+    lab = {r: g for g, r in enumerate(dict.fromkeys(roots))}
+    return np.array([lab[r] for r in roots])
+
+
+def homology_aware_kfold(seqs, n_splits=5, seed=42):
+    """KFold(shuffle, seed) ile aynı atama; yalnız homolog grubun üyeleri, grubun en küçük indeksli
+    üyesinin fold'una taşınır. Homolog olmayan dizilerin fold'u düz KFold'dakiyle birebir aynı kalır."""
+    from sklearn.model_selection import KFold
+    n = len(seqs)
+    fold = np.empty(n, int)
+    for f, (_, te) in enumerate(KFold(n_splits, shuffle=True, random_state=seed).split(np.arange(n))):
+        fold[te] = f
+    hg, first = homology_groups(list(seqs)), {}
+    for i in range(n):
+        if hg[i] in first:
+            fold[i] = fold[first[hg[i]]]
+        else:
+            first[hg[i]] = i
+    return [(np.where(fold != f)[0], np.where(fold == f)[0]) for f in range(n_splits)]
+
+
 def merged_groups(cohort, n_pairs=84):
-    """Merge matched pairs sharing the same negative transcript (or locus) via Union-Find."""
+    """Merge matched pairs sharing the same negative transcript (or locus) via Union-Find.
+    cohort'ta 'seq' sütunu varsa, homolog dizileri (12-mer containment >= 0.5) içeren çiftler de
+    birleştirilir (öldürme testi B1)."""
     parent = list(range(n_pairs))
 
     def find(x):
@@ -76,6 +126,16 @@ def merged_groups(cohort, n_pairs=84):
                 union(p, seen_locus[loc])
             else:
                 seen_locus[loc] = p
+
+    if 'seq' in cohort.columns:
+        hg = homology_groups(cohort['seq'].astype(str).tolist())
+        seen_h = {}
+        for i in range(len(cohort)):
+            p = i % n_pairs
+            if hg[i] in seen_h:
+                union(p, seen_h[hg[i]])
+            else:
+                seen_h[hg[i]] = p
 
     roots = [find(i % n_pairs) for i in range(len(cohort))]
     unique_roots = {r: idx for idx, r in enumerate(sorted(set(roots)))}

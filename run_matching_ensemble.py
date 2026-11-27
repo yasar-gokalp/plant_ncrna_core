@@ -6,7 +6,7 @@ skorlar (RF: olasılık, SVM: decision_function) ortalanır. Topluluk varyansın
 --ensembles kadar BAĞIMSIZ topluluk kurulur (farklı tohum blokları).
 
 Ath içi değerlendirme (sızıntısız):
-  Dış 5-kat CV pozitif indeksleri üzerinden. Fold k'nın test seti = fold k pozitifleri +
+  Dış 5-kat CV pozitif indeksleri üzerinden (homolog pozitifler aynı fold'da; bkz. ensemble_folds). Fold k'nın test seti = fold k pozitifleri +
   topluluktaki tüm çekilişlerde bu pozitiflerle eşleşmiş negatiflerin birleşimi (tekilleştirilmiş).
   Her çekiliş modeli, fold k dışındaki çiftleriyle eğitilir ve test negatif kümesindeki hiçbir
   transkript eğitimde kullanılmaz (aynı havuz transkripti başka bir çekilişte başka pozitife
@@ -27,12 +27,11 @@ import warnings
 import numpy as np
 import pandas as pd
 from sklearn.metrics import roc_auc_score
-from sklearn.model_selection import KFold
 
 import rematch_set_B_clean as RM
 import run_cross_benchmark_rf_svm as R
 import run_matching_stability as ST
-from utils import load_fasta
+from utils import homology_aware_kfold, load_fasta
 
 if not os.environ.get("SHOW_WARNINGS"):
     warnings.filterwarnings("ignore")
@@ -40,6 +39,12 @@ if not os.environ.get("SHOW_WARNINGS"):
 
 def fit_score(mt, Xtr, ytr, Xte):
     return R.score(R.make_model(mt).fit(Xtr, ytr), Xte)
+
+
+def ensemble_folds(pos):
+    """Dış CV fold'ları: KFold(5, shuffle, 42); homolog pozitifler (12-mer >= 0.5) aynı fold'a alınır
+    (öldürme testi B1). Homolog olmayan pozitiflerin fold'u önceki sürümle aynıdır."""
+    return homology_aware_kfold(list(pos.seq), n_splits=5, seed=42)
 
 
 def run_ensemble(pos, pool, seeds, queries, Fpos):
@@ -50,7 +55,7 @@ def run_ensemble(pos, pool, seeds, queries, Fpos):
     for m, (feat, mt) in ST.MODELS.items():
         # --- Ath içi sızıntısız topluluk CV ---
         ys, ss = [], []
-        for tr_i, te_i in KFold(5, shuffle=True, random_state=42).split(np.arange(n)):
+        for tr_i, te_i in ensemble_folds(pos):
             te_neg_ids = sorted({d.id.iloc[i] for d in draws for i in te_i})
             te_neg_feat = {}
             for d, F in zip(draws, Fneg):

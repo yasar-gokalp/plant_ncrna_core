@@ -47,8 +47,9 @@ def ensemble_folds(pos):
     return homology_aware_kfold(list(pos.seq), n_splits=5, seed=42)
 
 
-def run_ensemble(pos, pool, seeds, queries, Fpos):
-    draws = [ST.draw(pos, pool, seed=s)[0] for s in seeds]
+def run_ensemble(pos, pool, seeds, queries, Fpos, draw_fn=None):
+    draw_fn = draw_fn or ST.draw
+    draws = [draw_fn(pos, pool, seed=s)[0] for s in seeds]
     Fneg = [R.features(d) for d in draws]
     n = len(pos)
     out = {}
@@ -97,6 +98,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ensembles", type=int, default=3)
     ap.add_argument("--size", type=int, default=10)
+    ap.add_argument("--design", choices=["v1", "v2"], default="v1",
+                    help="v1: 4 kovaryatta eşleştirme (yayımlanan). v2: önce bağlam×biyotip katmanında birebir, "
+                         "sonra 4 kovaryat (öldürme testi C1/C1b sonrası; docs/kill_test_protocol.md)")
     a = ap.parse_args()
 
     cohort = pd.read_csv(RM.COHORT_CSV)
@@ -105,6 +109,19 @@ def main():
     pos = cohort[cohort.label == 1].reset_index(drop=True)
     Fpos = R.features(pos)
     pool = ST.build_pool(cohort)
+    draw_fn, seed0, out_csv = ST.draw, 5000, "matching_ensemble_results.csv"
+    if a.design == "v2":
+        import annotation_context as AC
+        ann = AC.load_annotation()
+        pool, pos = AC.add_strata(pool, ann), AC.add_strata(pos, ann)
+        draw_fn, seed0, out_csv = ST.draw_stratified, 7000, "matching_ensemble_v2_results.csv"
+        print("v2 katmanları (pozitif | havuz):")
+        print(pd.concat([pos.stratum.value_counts().rename("poz"), pool.stratum.value_counts().rename("havuz")],
+                        axis=1).fillna(0).astype(int).to_string(), flush=True)
+        bals = [ST.draw_stratified(pos, pool, seed=seed0 + i)[1] for i in range(a.size)]
+        print("E0 çekiliş dengesi (ort / min p): " + " ".join(
+            f"{c}={np.mean([b[c] for b in bals]):.2f}/{np.min([b[c] for b in bals]):.2f}" for c in ST.COVS) +
+            f" | katman eşleşmesi min {min(b['katman_eşleşme'] for b in bals):.3f}", flush=True)
 
     queries = {}
     for sp, f in ST.QUERIES.items():
@@ -118,8 +135,8 @@ def main():
 
     rows = []
     for e in range(a.ensembles):
-        seeds = [5000 + 100 * e + i for i in range(a.size)]   # stabilite betiğinin tohumlarından bağımsız
-        r = run_ensemble(pos, pool, seeds, queries, Fpos)
+        seeds = [seed0 + 100 * e + i for i in range(a.size)]   # v1: 5000+, v2: 7000+ (bağımsız)
+        r = run_ensemble(pos, pool, seeds, queries, Fpos, draw_fn=draw_fn)
         r["topluluk"] = f"E{e}"
         rows.append(r)
         print(f"Topluluk E{e} tamam ({a.size} çekiliş)", flush=True)
@@ -128,7 +145,7 @@ def main():
     nan_cols = [c for c in res.columns if res[c].isna().any()]
     print(f"NaN içeren metrik: {nan_cols if nan_cols else 'yok'}", flush=True)
     res.columns = pd.MultiIndex.from_tuples(res.columns)
-    res.to_csv("matching_ensemble_results.csv")
+    res.to_csv(out_csv)
 
     pd.set_option("display.width", 250)
     summ = []
@@ -142,11 +159,11 @@ def main():
             if "konum" in metric:
                 row["[-0.3,0.3] içinde"] = f"{((v >= -0.3) & (v <= 0.3)).sum()}/{len(v)}"
             summ.append(row)
-    print(f"\n=== TOPLULUK SONUÇLARI ({a.ensembles} bağımsız topluluk × {a.size} çekiliş) ===")
+    print(f"\n=== TOPLULUK SONUÇLARI [{a.design}] ({a.ensembles} bağımsız topluluk × {a.size} çekiliş) ===")
     print(pd.DataFrame(summ).fillna("").to_string(index=False))
     print("\nKarşılaştırma için tek çekiliş (run_matching_stability): dinük RF AUROC 0.76±0.02, "
           "3-mer SVM 0.78±0.02; konum SS ~0.15–0.25")
-    print("Kaydedildi: matching_ensemble_results.csv")
+    print(f"Kaydedildi: {out_csv}")
 
 
 if __name__ == "__main__":

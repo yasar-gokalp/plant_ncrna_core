@@ -34,7 +34,13 @@ RES = os.path.join(ROOT, "results", "kill_tests")
 os.makedirs(CACHE, exist_ok=True)
 os.makedirs(RES, exist_ok=True)
 
-ENS_SEEDS = {e: [5000 + 100 * e + i for i in range(10)] for e in range(3)}
+# Tasarım: KT_DESIGN=v1 (yayımlanan, 4 kovaryat) | v2 (bağlam×biyotip katmanı + 4 kovaryat)
+DESIGN = os.environ.get("KT_DESIGN", "v1")
+assert DESIGN in ("v1", "v2"), "KT_DESIGN v1 ya da v2 olmalı"
+_SEED0 = 5000 if DESIGN == "v1" else 7000
+ENS_SEEDS = {e: [_SEED0 + 100 * e + i for i in range(10)] for e in range(3)}
+BASE_CSV = os.path.join(ROOT, "results", "matching_ensemble_results.csv" if DESIGN == "v1"
+                        else "matching_ensemble_v2_results.csv")
 STAB_SEEDS = [1000 + i for i in range(10)]
 LEAK_T = 0.5
 
@@ -58,10 +64,26 @@ def load_pool(cohort):
         known = list(pool.attrs["known_pos"])
         pickle.dump((pool, known), open(f, "wb"))
     pool.attrs["known_pos"] = known
+    if DESIGN == "v2":
+        import annotation_context as AC
+        pool = AC.add_strata(pool, AC.load_annotation())
+        pool.attrs["known_pos"] = known
+    print(f"[tasarım] {DESIGN}", flush=True)
     return pool
 
 
+_POS_STRATA = {}
+
+
 def ensemble_draws(pos, pool, e):
+    if DESIGN == "v2":
+        import annotation_context as AC
+        if "stratum" not in pos.columns:
+            key = tuple(pos.id)
+            if key not in _POS_STRATA:
+                _POS_STRATA[key] = AC.add_strata(pos, AC.load_annotation())
+            pos = _POS_STRATA[key]
+        return [ST.draw_stratified(pos, pool, seed=s)[0] for s in ENS_SEEDS[e]]
     return [ST.draw(pos, pool, seed=s)[0] for s in ENS_SEEDS[e]]
 
 
@@ -106,6 +128,7 @@ def record(test, passed, detail):
                                          stderr=subprocess.DEVNULL).strip()
     except Exception:
         commit = "?"
+    test = test if DESIGN == "v1" else f"[v2] {test}"
     row = pd.DataFrame([{"test": test, "sonuc": "GEÇTİ" if passed else "KALDI", "detay": detail,
                          "commit": commit, "zaman": datetime.datetime.now().isoformat(timespec="seconds")}])
     f = os.path.join(RES, "summary.csv")
@@ -165,10 +188,10 @@ def published_folds(pos):
 def validate_core(pos, pool):
     """Çekirdek, yayımlanan topluluk AUROC'unu (Dinük RF, E0) birebir vermezse durur."""
     from sklearn.metrics import roc_auc_score
-    base = pd.read_csv(os.path.join(ROOT, "results", "matching_ensemble_results.csv"), header=[0, 1], index_col=0)
+    base = pd.read_csv(BASE_CSV, header=[0, 1], index_col=0)
     o = ensemble_oof(pos, ensemble_draws(pos, pool, 0), kmer_feats("Dinük(16)"), "RF", published_folds(pos))
     a, b = roc_auc_score(o.y, o.s), float(base.loc["E0", ("Dinük RF", "AUROC")])
-    print(f"Çekirdek doğrulaması (Dinük RF E0): {a:.12f} vs yayımlanan {b:.12f}", flush=True)
+    print(f"Çekirdek doğrulaması [{DESIGN}] (Dinük RF E0): {a:.12f} vs yayımlanan {b:.12f}", flush=True)
     if abs(a - b) > 1e-9:
         raise SystemExit("Çekirdek yayımlanan sonucu vermiyor -> test geçersiz, durduruldu")
     return o
@@ -179,7 +202,7 @@ MODELS3 = {"Dinük RF": ("Dinük(16)", "RF"), "3-mer RF": ("3-mer(64)", "RF"), "
 
 def cached_oof(pos, pool, model, e):
     """Yayımlanan ayarla OOF skorları (önbellekli): cache/oof_<model>_E<e>.csv"""
-    f = os.path.join(CACHE, f"oof_{model.replace(' ', '_').replace('-', '')}_E{e}.csv")
+    f = os.path.join(CACHE, f"oof_{DESIGN}_{model.replace(' ', '_').replace('-', '')}_E{e}.csv")
     if os.path.exists(f):
         return pd.read_csv(f)
     feat, mt = MODELS3[model]
@@ -204,85 +227,10 @@ def boot_auc_ci(y, s, groups, n_boot=2000, seed=42):
 
 
 def load_annotation():
-    """Araport11 GFF3'ten transkript düzeyinde ek bilgiler (önbellekli: cache/kt_annot.pkl):
-    chrom, start, end, strand, gene, biotype, exon listesi; protein kodlayan gen aralıkları ve ekzonları."""
-    f = os.path.join(CACHE, "kt_annot.pkl")
-    if os.path.exists(f):
-        return pickle.load(open(f, "rb"))
-    import re
-    from utils import clean_id
-    genes, tx, exons = {}, {}, defaultdict(list)
-    skip = {"exon", "CDS", "five_prime_UTR", "three_prime_UTR", "chromosome"}
-    with open(RM.GFF_PATH) as fh:
-        for line in fh:
-            if line.startswith("#"):
-                continue
-            p = line.rstrip("\n").split("\t")
-            if len(p) < 9:
-                continue
-            chrom, ft, s, e, strand, attr = p[0], p[2], int(p[3]), int(p[4]), p[6], p[8]
-            mid, mpar, mbio = (re.search(rf"{k}=([^;]+)", attr) for k in ("ID", "Parent", "biotype"))
-            bio = mbio.group(1) if mbio else ft
-            if ft in ("gene", "ncRNA_gene"):
-                if mid:
-                    genes[clean_id(mid.group(1))] = (chrom, s, e, strand, bio)
-            elif ft == "exon":
-                if mpar:
-                    for q in mpar.group(1).split(","):
-                        exons[clean_id(q)].append((s, e))
-            elif ft not in skip and mid:
-                g = clean_id(mpar.group(1).split(",")[0]) if mpar else None
-                tx[clean_id(mid.group(1))] = (chrom, s, e, strand, g, bio)
-    # protein kodlayan genlerin ekzonları (tüm transkriptlerin birleşimi)
-    pc_ex = defaultdict(list)
-    for t, (c, s, e, st, g, b) in tx.items():
-        if g in genes and genes[g][4] == "protein_coding":
-            pc_ex[g] += exons.get(t, [])
-    ann = {"genes": genes, "tx": tx, "exons": dict(exons), "pc_exons": dict(pc_ex)}
-    pickle.dump(ann, open(f, "wb"))
-    return ann
+    import annotation_context as AC
+    return AC.load_annotation()
 
 
 def genomic_context(ids, ann):
-    """Her transkript için: bağlam (örtüşen/antisense/intronik/intergenik), en yakın protein kodlayan gene
-    uzaklık (bp), kendi gen biyotipi, kromozom, iplik. Öncelik: örtüşen > antisense > intronik > intergenik.
-      örtüşen  : aynı iplikte bir protein kodlayan genin ekzonuyla örtüşür
-      antisense: karşı iplikte bir protein kodlayan genle (gen aralığı) örtüşür
-      intronik : aynı iplikte bir protein kodlayan genin aralığında ama ekzonlarıyla örtüşmez
-    Kendi geni hariç tutulur."""
-    G = ann["genes"]
-    pcs = {}
-    for g, (c, s, e, st, b) in G.items():
-        if b == "protein_coding":
-            pcs.setdefault(c, []).append((s, e, st, g))
-    arr = {c: (np.array([x[0] for x in v]), np.array([x[1] for x in v]), np.array([x[2] for x in v]),
-               np.array([x[3] for x in v])) for c, v in pcs.items()}
-    out = []
-    for t in ids:
-        if t not in ann["tx"]:
-            out.append({"id": t, "bağlam": "bilinmiyor", "uzaklık": np.nan, "biyotip": "?", "kromozom": "?",
-                        "iplik": "?"})
-            continue
-        c, s, e, st, g, b = ann["tx"][t]
-        texs = ann["exons"].get(t, [(s, e)])
-        ctx, dist = "intergenik", np.nan
-        if c in arr:
-            S, E, ST_, GN = arr[c]
-            other = GN != g
-            ov = other & (S <= e) & (E >= s)
-            gap = np.where(ov, 0, np.minimum(np.abs(S - e), np.abs(s - E)))
-            dist = float(gap[other].min()) if other.any() else np.nan
-            for j in np.where(ov)[0]:
-                if ST_[j] == st:
-                    gex = ann["pc_exons"].get(GN[j], [])
-                    if any(a <= y2 and bb >= x2 for (x2, y2) in texs for (a, bb) in gex):
-                        ctx = "örtüşen"
-                        break
-            if ctx != "örtüşen":
-                if (ov & (ST_ != st)).any():
-                    ctx = "antisense"
-                elif (ov & (ST_ == st)).any():
-                    ctx = "intronik"
-        gb = G.get(g, (None, None, None, None, "?"))[4]
-        out.append({"id": t, "bağlam": ctx, "uzaklık": dist, "biyotip": gb, "kromozom": c, "iplik": st})
-    return pd.DataFrame(out)
+    import annotation_context as AC
+    return AC.genomic_context(ids, ann)

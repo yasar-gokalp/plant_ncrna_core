@@ -105,6 +105,32 @@ def draw(pos, pool, seed, k=5):
     return neg, bal
 
 
+def draw_stratified(pos, pool, seed, k=5):
+    """v2 eşleştirmesi: aday yalnız aynı bağlam×biyotip katmanından ('stratum' sütunu, bkz.
+    annotation_context.add_strata); katman içinde standartlaştırılmış 4 kovaryatta en yakın k adaydan
+    biri rastgele, iadesiz. Ölçekleyici v1'deki gibi tüm havuza oturtulur."""
+    rng = np.random.default_rng(seed)
+    sc = StandardScaler().fit(pool[COVS].values)
+    P, Q = sc.transform(pos[COVS].values), sc.transform(pool[COVS].values)
+    ps, qs = pos["stratum"].values, pool["stratum"].values
+    avail = np.ones(len(pool), bool)
+    pick = np.empty(len(pos), int)
+    for i in rng.permutation(len(pos)):
+        ok = avail & (qs == ps[i])
+        if not ok.any():
+            raise ValueError(f"Katman '{ps[i]}' için havuzda uygun aday kalmadı (pozitif {pos.id.iloc[i]})")
+        d = np.linalg.norm(Q - P[i], axis=1)
+        d[~ok] = np.inf
+        cand = np.argsort(d)[:min(k, int(ok.sum()))]
+        j = rng.choice(cand)
+        pick[i] = j
+        avail[j] = False
+    neg = pool.iloc[pick].reset_index(drop=True)
+    bal = {c: mannwhitneyu(pos[c], neg[c])[1] for c in COVS}
+    bal["katman_eşleşme"] = float((neg["stratum"].values == ps).mean())
+    return neg, bal
+
+
 def evaluate(train_df, groups, queries):
     y = train_df.label.values
     F = R.features(train_df)

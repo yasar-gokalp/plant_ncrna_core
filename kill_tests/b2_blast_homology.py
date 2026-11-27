@@ -179,7 +179,7 @@ def cv(draws, feat, mt, folds, nbr, stats=None):
     return np.concatenate(ys), np.concatenate(ss), np.concatenate(gg)
 
 
-base = pd.read_csv(os.path.join(C.ROOT, "results", "matching_ensemble_results.csv"), header=[0, 1], index_col=0)
+base = pd.read_csv(C.BASE_CSV, header=[0, 1], index_col=0)
 Fpos = R.features(pos)
 
 # --- doğrulama: homoloji yokken yayımlanan sonucu birebir veriyor mu? ---

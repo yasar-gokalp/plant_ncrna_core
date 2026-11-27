@@ -1,0 +1,90 @@
+/home/yasar/Desktop/EVlncRNA_net/EVLncRNA-net/venv/lib/python3.12/site-packages/sklearn/svm/_base.py:236: FutureWarning: The `probability` parameter was deprecated in 1.9 and will be removed in version 1.11. Use `CalibratedClassifierCV(SVC(), ensemble=False)` instead of `SVC(probability=True)`
+  warnings.warn(
+/home/yasar/Desktop/EVlncRNA_net/EVLncRNA-net/venv/lib/python3.12/site-packages/sklearn/svm/_base.py:236: FutureWarning: The `probability` parameter was deprecated in 1.9 and will be removed in version 1.11. Use `CalibratedClassifierCV(SVC(), ensemble=False)` instead of `SVC(probability=True)`
+  warnings.warn(
+/home/yasar/Desktop/EVlncRNA_net/EVLncRNA-net/venv/lib/python3.12/site-packages/sklearn/svm/_base.py:236: FutureWarning: The `probability` parameter was deprecated in 1.9 and will be removed in version 1.11. Use `CalibratedClassifierCV(SVC(), ensemble=False)` instead of `SVC(probability=True)`
+  warnings.warn(
+/home/yasar/Desktop/EVlncRNA_net/EVLncRNA-net/venv/lib/python3.12/site-packages/sklearn/svm/_base.py:236: FutureWarning: The `probability` parameter was deprecated in 1.9 and will be removed in version 1.11. Use `CalibratedClassifierCV(SVC(), ensemble=False)` instead of `SVC(probability=True)`
+  warnings.warn(
+/home/yasar/Desktop/EVlncRNA_net/EVLncRNA-net/venv/lib/python3.12/site-packages/sklearn/svm/_base.py:236: FutureWarning: The `probability` parameter was deprecated in 1.9 and will be removed in version 1.11. Use `CalibratedClassifierCV(SVC(), ensemble=False)` instead of `SVC(probability=True)`
+  warnings.warn(
+/home/yasar/Desktop/EVlncRNA_net/EVLncRNA-net/venv/lib/python3.12/site-packages/sklearn/svm/_base.py:236: FutureWarning: The `probability` parameter was deprecated in 1.9 and will be removed in version 1.11. Use `CalibratedClassifierCV(SVC(), ensemble=False)` instead of `SVC(probability=True)`
+  warnings.warn(
+/home/yasar/Desktop/EVlncRNA_net/EVLncRNA-net/venv/lib/python3.12/site-packages/sklearn/svm/_base.py:236: FutureWarning: The `probability` parameter was deprecated in 1.9 and will be removed in version 1.11. Use `CalibratedClassifierCV(SVC(), ensemble=False)` instead of `SVC(probability=True)`
+  warnings.warn(
+/home/yasar/Desktop/EVlncRNA_net/EVLncRNA-net/venv/lib/python3.12/site-packages/sklearn/svm/_base.py:236: FutureWarning: The `probability` parameter was deprecated in 1.9 and will be removed in version 1.11. Use `CalibratedClassifierCV(SVC(), ensemble=False)` instead of `SVC(probability=True)`
+  warnings.warn(
+/home/yasar/Desktop/EVlncRNA_net/EVLncRNA-net/venv/lib/python3.12/site-packages/sklearn/svm/_base.py:236: FutureWarning: The `probability` parameter was deprecated in 1.9 and will be removed in version 1.11. Use `CalibratedClassifierCV(SVC(), ensemble=False)` instead of `SVC(probability=True)`
+  warnings.warn(
+/home/yasar/Desktop/EVlncRNA_net/EVLncRNA-net/venv/lib/python3.12/site-packages/sklearn/svm/_base.py:236: FutureWarning: The `probability` parameter was deprecated in 1.9 and will be removed in version 1.11. Use `CalibratedClassifierCV(SVC(), ensemble=False)` instead of `SVC(probability=True)`
+  warnings.warn(
+/home/yasar/Desktop/EVlncRNA_net/EVLncRNA-net/venv/lib/python3.12/site-packages/sklearn/svm/_base.py:236: FutureWarning: The `probability` parameter was deprecated in 1.9 and will be removed in version 1.11. Use `CalibratedClassifierCV(SVC(), ensemble=False)` instead of `SVC(probability=True)`
+  warnings.warn(
+/home/yasar/Desktop/EVlncRNA_net/EVLncRNA-net/venv/lib/python3.12/site-packages/sklearn/svm/_base.py:236: FutureWarning: The `probability` parameter was deprecated in 1.9 and will be removed in version 1.11. Use `CalibratedClassifierCV(SVC(), ensemble=False)` instead of `SVC(probability=True)`
+  warnings.warn(
+/home/yasar/Desktop/EVlncRNA_net/EVLncRNA-net/venv/lib/python3.12/site-packages/sklearn/svm/_base.py:236: FutureWarning: The `probability` parameter was deprecated in 1.9 and will be removed in version 1.11. Use `CalibratedClassifierCV(SVC(), ensemble=False)` instead of `SVC(probability=True)`
+  warnings.warn(
+/home/yasar/Desktop/EVlncRNA_net/EVLncRNA-net/venv/lib/python3.12/site-packages/sklearn/svm/_base.py:236: FutureWarning: The `probability` parameter was deprecated in 1.9 and will be removed in version 1.11. Use `CalibratedClassifierCV(SVC(), ensemble=False)` instead of `SVC(probability=True)`
+  warnings.warn(
+/home/yasar/Desktop/EVlncRNA_net/EVLncRNA-net/venv/lib/python3.12/site-packages/sklearn/svm/_base.py:236: FutureWarning: The `probability` parameter was deprecated in 1.9 and will be removed in version 1.11. Use `CalibratedClassifierCV(SVC(), ensemble=False)` instead of `SVC(probability=True)`
+  warnings.warn(
+/home/yasar/Desktop/EVlncRNA_net/EVLncRNA-net/venv/lib/python3.12/site-packages/sklearn/svm/_base.py:236: FutureWarning: The `probability` parameter was deprecated in 1.9 and will be removed in version 1.11. Use `CalibratedClassifierCV(SVC(), ensemble=False)` instead of `SVC(probability=True)`
+  warnings.warn(
+/home/yasar/Desktop/EVlncRNA_net/EVLncRNA-net/venv/lib/python3.12/site-packages/sklearn/svm/_base.py:236: FutureWarning: The `probability` parameter was deprecated in 1.9 and will be removed in version 1.11. Use `CalibratedClassifierCV(SVC(), ensemble=False)` instead of `SVC(probability=True)`
+  warnings.warn(
+/home/yasar/Desktop/EVlncRNA_net/EVLncRNA-net/venv/lib/python3.12/site-packages/sklearn/svm/_base.py:236: FutureWarning: The `probability` parameter was deprecated in 1.9 and will be removed in version 1.11. Use `CalibratedClassifierCV(SVC(), ensemble=False)` instead of `SVC(probability=True)`
+  warnings.warn(
+/home/yasar/Desktop/EVlncRNA_net/EVLncRNA-net/venv/lib/python3.12/site-packages/sklearn/svm/_base.py:236: FutureWarning: The `probability` parameter was deprecated in 1.9 and will be removed in version 1.11. Use `CalibratedClassifierCV(SVC(), ensemble=False)` instead of `SVC(probability=True)`
+  warnings.warn(
+/home/yasar/Desktop/EVlncRNA_net/EVLncRNA-net/venv/lib/python3.12/site-packages/sklearn/svm/_base.py:236: FutureWarning: The `probability` parameter was deprecated in 1.9 and will be removed in version 1.11. Use `CalibratedClassifierCV(SVC(), ensemble=False)` instead of `SVC(probability=True)`
+  warnings.warn(
+/home/yasar/Desktop/EVlncRNA_net/EVLncRNA-net/venv/lib/python3.12/site-packages/sklearn/svm/_base.py:236: FutureWarning: The `probability` parameter was deprecated in 1.9 and will be removed in version 1.11. Use `CalibratedClassifierCV(SVC(), ensemble=False)` instead of `SVC(probability=True)`
+  warnings.warn(
+/home/yasar/Desktop/EVlncRNA_net/EVLncRNA-net/venv/lib/python3.12/site-packages/sklearn/svm/_base.py:236: FutureWarning: The `probability` parameter was deprecated in 1.9 and will be removed in version 1.11. Use `CalibratedClassifierCV(SVC(), ensemble=False)` instead of `SVC(probability=True)`
+  warnings.warn(
+/home/yasar/Desktop/EVlncRNA_net/EVLncRNA-net/venv/lib/python3.12/site-packages/sklearn/svm/_base.py:236: FutureWarning: The `probability` parameter was deprecated in 1.9 and will be removed in version 1.11. Use `CalibratedClassifierCV(SVC(), ensemble=False)` instead of `SVC(probability=True)`
+  warnings.warn(
+/home/yasar/Desktop/EVlncRNA_net/EVLncRNA-net/venv/lib/python3.12/site-packages/sklearn/svm/_base.py:236: FutureWarning: The `probability` parameter was deprecated in 1.9 and will be removed in version 1.11. Use `CalibratedClassifierCV(SVC(), ensemble=False)` instead of `SVC(probability=True)`
+  warnings.warn(
+/home/yasar/Desktop/EVlncRNA_net/EVLncRNA-net/venv/lib/python3.12/site-packages/sklearn/svm/_base.py:236: FutureWarning: The `probability` parameter was deprecated in 1.9 and will be removed in version 1.11. Use `CalibratedClassifierCV(SVC(), ensemble=False)` instead of `SVC(probability=True)`
+  warnings.warn(
+/home/yasar/Desktop/EVlncRNA_net/EVLncRNA-net/venv/lib/python3.12/site-packages/sklearn/svm/_base.py:236: FutureWarning: The `probability` parameter was deprecated in 1.9 and will be removed in version 1.11. Use `CalibratedClassifierCV(SVC(), ensemble=False)` instead of `SVC(probability=True)`
+  warnings.warn(
+/home/yasar/Desktop/EVlncRNA_net/EVLncRNA-net/venv/lib/python3.12/site-packages/sklearn/svm/_base.py:236: FutureWarning: The `probability` parameter was deprecated in 1.9 and will be removed in version 1.11. Use `CalibratedClassifierCV(SVC(), ensemble=False)` instead of `SVC(probability=True)`
+  warnings.warn(
+/home/yasar/Desktop/EVlncRNA_net/EVLncRNA-net/venv/lib/python3.12/site-packages/sklearn/svm/_base.py:236: FutureWarning: The `probability` parameter was deprecated in 1.9 and will be removed in version 1.11. Use `CalibratedClassifierCV(SVC(), ensemble=False)` instead of `SVC(probability=True)`
+  warnings.warn(
+/home/yasar/Desktop/EVlncRNA_net/EVLncRNA-net/venv/lib/python3.12/site-packages/sklearn/svm/_base.py:236: FutureWarning: The `probability` parameter was deprecated in 1.9 and will be removed in version 1.11. Use `CalibratedClassifierCV(SVC(), ensemble=False)` instead of `SVC(probability=True)`
+  warnings.warn(
+/home/yasar/Desktop/EVlncRNA_net/EVLncRNA-net/venv/lib/python3.12/site-packages/sklearn/svm/_base.py:236: FutureWarning: The `probability` parameter was deprecated in 1.9 and will be removed in version 1.11. Use `CalibratedClassifierCV(SVC(), ensemble=False)` instead of `SVC(probability=True)`
+  warnings.warn(
+==============================================================================
+NEGATIVE POOL SUMMARY (Set A Arabidopsis thaliana negatives vs 84 Set B pos)
+==============================================================================
+N2a (HT lncRNA)      : raw=141 | excluded: locus=0, 12-mer=0 | clean pool=141 -> sampled 84
+N2b (mRNA / coding)  : raw=141 | excluded: locus=0, 12-mer=0 | clean pool=141 -> sampled 84
+
+Sequence Length & GC Summary:
+  Positives (84)       : mean len=  913.1 (med= 793.5), mean GC=0.3908
+  N1  (Matched ncRNA): mean len=  936.9 (med= 800.5), mean GC=0.3913
+  N2a (HT lncRNA)    : mean len=  614.1 (med= 357.0), mean GC=0.3906
+  N2b (mRNA)         : mean len= 1814.3 (med=1703.5), mean GC=0.4162
+
+================================================================================================
+NEGATIVE DEFINITION BENCHMARK (84 Fixed Set B Positives | 5-Fold StratifiedGroupKFold, seed=42)
+================================================================================================
+             Koşul  Grup   Özellik Model 5-Fold AUROC (ort ± SS) Pooled OOF AUROC [%95 GA]
+N1 (Matched ncRNA)    74 Dinük(16)    RF         0.7351 ± 0.0926   0.7214 [0.6464, 0.7972]
+N1 (Matched ncRNA)    74 Dinük(16)   SVM         0.6961 ± 0.0694   0.6908 [0.6114, 0.7714]
+N1 (Matched ncRNA)    74 3-mer(64)    RF         0.7335 ± 0.0734   0.7347 [0.6567, 0.8101]
+N1 (Matched ncRNA)    74 3-mer(64)   SVM         0.7181 ± 0.0384   0.7161 [0.6409, 0.7869]
+   N2a (HT lncRNA)   168 Dinük(16)    RF         0.7844 ± 0.0345   0.7836 [0.7181, 0.8479]
+   N2a (HT lncRNA)   168 Dinük(16)   SVM         0.8083 ± 0.0853   0.8053 [0.7314, 0.8712]
+   N2a (HT lncRNA)   168 3-mer(64)    RF         0.7637 ± 0.0525   0.7625 [0.6871, 0.8280]
+   N2a (HT lncRNA)   168 3-mer(64)   SVM         0.8377 ± 0.0799   0.8363 [0.7701, 0.8985]
+        N2b (mRNA)   168 Dinük(16)    RF         0.8296 ± 0.0744   0.8220 [0.7538, 0.8866]
+        N2b (mRNA)   168 Dinük(16)   SVM         0.8092 ± 0.0931   0.7978 [0.7253, 0.8588]
+        N2b (mRNA)   168 3-mer(64)    RF         0.8521 ± 0.0362   0.8492 [0.7902, 0.9000]
+        N2b (mRNA)   168 3-mer(64)   SVM         0.8357 ± 0.0409   0.8360 [0.7763, 0.8913]
+================================================================================================
+Saved: negative_definition_benchmark_results.csv

@@ -1,0 +1,13 @@
+[cache] havuz /home/yasar/Desktop/plant_ncrna_core/cache/kt_pool.pkl dosyasından okundu (3679 lokus)
+Sorgu ath: 988 dizi (bilinen çıkarıldı: 12)
+Sorgu tomato: 1000 dizi (bilinen çıkarıldı: 0)
+Sorgu pepper: 1000 dizi (bilinen çıkarıldı: 0)
+Sorgu rice: 1000 dizi (bilinen çıkarıldı: 0)
+Traceback (most recent call last):
+  File "/home/yasar/Desktop/plant_ncrna_core/kill_tests/b3_query_positive_overlap.py", line 38, in <module>
+    print(f"{sp:7s}: aşama 1 {h.sorgu.nunique()} sorgu | aşama 2 (skorlanan) {h[h.skorlanıyor].sorgu.nunique()} sorgu")
+                                                                              ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yasar/Desktop/EVlncRNA_net/EVLncRNA-net/venv/lib/python3.12/site-packages/pandas/core/generic.py", line 6434, in __getattr__
+    return object.__getattribute__(self, name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'DataFrame' object has no attribute 'sorgu'

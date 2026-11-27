@@ -1,5 +1,5 @@
 Koşul,Çift/Grup,Özellik,Model,5-Fold AUROC (ort ± SS),Pooled OOF AUROC [%95 GA]
-N1 (Matched ncRNA),84 / 75,Kovaryat(len+GC),RF,0.4791 ± 0.0764,"0.4722 [0.3851, 0.5583]"
+N1 (Matched ncRNA),84 / 74,Kovaryat(len+GC),RF,0.4652 ± 0.0781,"0.4666 [0.3747, 0.5552]"
 N2a (HT lncRNA),84 / 168,Kovaryat(len+GC),RF,0.8135 ± 0.0257,"0.8101 [0.7427, 0.8797]"
 N2b (mRNA),84 / 168,Kovaryat(len+GC),RF,0.8571 ± 0.0440,"0.8460 [0.7846, 0.9013]"
 N2a_len_matched (54 çift),54 / 54,Kovaryat(len+GC),RF,0.6237 ± 0.0627,"0.6204 [0.5078, 0.7318]"

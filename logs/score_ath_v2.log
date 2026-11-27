@@ -1,0 +1,14 @@
+UYARI [read_fasta]: plant_test.fa: 1 dizide ACGT dışı karakter (en yüksek oran %3); bu k-mer'ler sayılmaz, frekanslar geçerli k-mer'lere göre normalize edilir
+Eğitim seti: setA_ath (128 poz / 282 neg satır)
+ath | Set A: 1000 dizi (>= 200 nt) | medyan uzunluk 342, ort GC 0.393
+Ath pozitifleri: medyan uzunluk 796, ort GC 0.384
+Çıkarılan (eğitim setiyle veya Set A pozitifleriyle >=%50 örtüşen): 57 | uzunluk/GC eşlenmiş alt küme: 454
+
+=== ath | Set A: 'fonksiyonel' çağrı oranları (eğitim: setA_ath) ===
+    Model FPR (ref) Sens (ref) Konum 0=neg,1=poz Sorgu çağrı oranı Eşlenmiş altküme Ath içi AUROC  GC Q1→Q4
+len+GC RF      0.10       0.52             -0.04     0.09 (81/943)    0.17 (75/454)         0.821 0.19→0.02
+ Dinük RF      0.09       0.41              0.09    0.12 (109/943)    0.12 (55/454)         0.750 0.22→0.02
+3-mer SVM      0.19       0.60             -0.09    0.15 (146/943)   0.23 (104/454)         0.793 0.31→0.01
+ 3-mer RF      0.05       0.36              0.05     0.07 (64/943)    0.07 (33/454)         0.778 0.13→0.01
+
+Kaydedildi: data/external/refseq/refseq_ath/lnc_1000_kmer_scores.csv, data/external/refseq/refseq_ath/lnc_1000_call_rates.csv

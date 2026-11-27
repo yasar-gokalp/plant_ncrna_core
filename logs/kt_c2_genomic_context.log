@@ -1,0 +1,17 @@
+[cache] havuz /home/yasar/Desktop/plant_ncrna_core/cache/kt_pool.pkl dosyasından okundu (3679 lokus)
+Çekirdek doğrulaması (Dinük RF E0): 0.769841269841 vs yayımlanan 0.769841269841
+Bağlam dağılımı:
+label       neg  poz  poz %  neg %
+bağlam                            
+antisense   165   16   19.0   51.7
+intergenik  121   66   78.6   37.9
+intronik      1    0    0.0    0.3
+örtüşen      32    2    2.4   10.0
+Ki-kare p = 1.27e-09 | intergenik vs diğer: OR 6.00, Fisher p = 2.09e-11
+
+    Model  tam AUROC (ort)  intergenik AUROC  düşüş (ort)  en düşük alt GA n poz/neg (intergenik, son top.)
+ Dinük RF            0.763 0.714 0.718 0.710        0.049            0.621                           66/135
+ 3-mer RF            0.756 0.720 0.710 0.709        0.043            0.617                           66/135
+3-mer SVM            0.790 0.749 0.740 0.757        0.042            0.658                           66/135
+
+### C2 Genomik bağlam: GEÇTİ — intergenik poz %79 vs neg %38 (Fisher p=2.1e-11); Dinük RF intergenik AUROC 0.714 0.718 0.710, düşüş +0.049, alt GA 0.621

@@ -1,0 +1,17 @@
+[cache] havuz /home/yasar/Desktop/plant_ncrna_core/cache/kt_pool.pkl dosyasından okundu (3679 lokus)
+[tasarım] v2
+Çekirdek doğrulaması [v2] (Dinük RF E0): 0.685208333333 vs yayımlanan 0.685208333333
+  10/100 permütasyon | null ort 0.498
+  20/100 permütasyon | null ort 0.498
+  30/100 permütasyon | null ort 0.502
+  40/100 permütasyon | null ort 0.503
+  50/100 permütasyon | null ort 0.504
+  60/100 permütasyon | null ort 0.502
+  70/100 permütasyon | null ort 0.504
+  80/100 permütasyon | null ort 0.505
+  90/100 permütasyon | null ort 0.505
+  100/100 permütasyon | null ort 0.504
+
+Gözlenen 0.685 | null ort 0.504 ± 0.028 | %99 0.565 | maks 0.566 | p = 0.0099
+
+### [v2] C4 Permütasyon null: GEÇTİ — gözlenen 0.685 vs null 0.504±0.028 (%99 0.565, n=100), p=0.0099

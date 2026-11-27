@@ -1,0 +1,19 @@
+[cache] havuz /home/yasar/Desktop/plant_ncrna_core/cache/kt_pool.pkl dosyasından okundu (3679 lokus)
+Evren: 403 dizi (84 poz)
+BLASTN homolog çift (e<=1e-05, kapsama>=50%): 6
+Birden çok pozitif içeren küme: 1 (toplam 2 pozitif)
+poz-poz homolog çift: 1 | poz-neg / neg-neg: 5
+Fold değiştiren pozitif (B1 fold'larına göre): 0
+Doğrulama (homoloji yok, Dinük RF E0): 0.769841269841 vs yayımlanan 0.769841269841
+Dinük RF: önce 0.763 -> B2 0.762 | en düşük alt GA 0.696
+3-mer RF: önce 0.756 -> B2 0.759 | en düşük alt GA 0.690
+3-mer SVM: önce 0.790 -> B2 0.790 | en düşük alt GA 0.728
+
+    Model AUROC önce (3 top.) AUROC B2 (3 top.)  düşüş (ort) %95 GA (en kötü topluluk)  alt sınır
+ Dinük RF   0.770 0.760 0.759 0.768 0.757 0.760        0.001            [0.696, 0.826]      0.696
+ 3-mer RF   0.767 0.752 0.750 0.768 0.755 0.755       -0.003            [0.690, 0.826]      0.690
+3-mer SVM   0.800 0.784 0.787 0.800 0.784 0.787        0.000            [0.728, 0.851]      0.728
+
+Yalnız homoloji nedeniyle eğitimden çıkarılan (Dinük RF, 3 topluluk × 5 fold × 10 çekiliş toplamı): 50 pozitif, 41 negatif örnek
+
+### B2 Paralog/homoloji: GEÇTİ — 6 BLAST homolog çift, 0 pozitif fold değiştirdi; Dinük RF AUROC düşüşü +0.001, alt GA 0.696

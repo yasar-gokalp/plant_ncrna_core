@@ -1,0 +1,149 @@
+# İddia defteri (nihai, 27 Kasım 2026)
+
+Her iddia için: ne söylüyoruz, hangi kanıta dayanıyor, kanıtın düzeyi, sınırlılığı. Bu belge yalnız
+ölçülmüş sonuçları içerir; her sayı bir betiğe, bir sonuç dosyasına ve bir commit'e bağlıdır.
+Öldürme testi protokolü ve tüm kriterler: [`docs/kill_test_protocol.md`](kill_test_protocol.md).
+Savunma notları (beklenen itirazlar ve cevapları): [`docs/DEFENSE_NOTES.md`](DEFENSE_NOTES.md).
+
+## Özet
+
+| # | İddia | Durum |
+|---|---|---|
+| 1 | EVlncRNA-net'in bitki test setinde gen düzeyinde sızıntı var; gen düzeyinde yeniden bölünce başarı düşüyor | **Ayakta** |
+| 2 | Eşleştirilmemiş negatiflerde uzunluk + GC tek başına yüksek AUROC veriyor (kısayol); EVlncRNA-net bu kısayola dayanıyor | **Ayakta** |
+| 3 | Arabidopsis'te eğitilen modeller başka türlerde GC'ye bağlı olarak yanlış kalibre oluyor | **Ayakta** |
+| 4 | Eşleştirilmiş negatiflerle kurulan topluluk, dizi sinyalini koruyup tür kaymasını gideriyor | **Geri çekildi** |
+| 5 | Eşleştirmediğin özellik kısayola dönüşüyor: her negatif tanımı bir kısayol açıyor | **Yeni, ayakta** |
+| 6 | Bilinen karıştırıcıların üstüne dizi kompozisyonu sinyali bu veriyle gösterilemiyor | **Yeni, ayakta (yokluk kanıtı değil)** |
+| — | Biber transkriptomunda aday lncRNA sıralaması önerisi | **Geri çekildi** |
+
+---
+
+## 1. EVlncRNA-net gen düzeyi sızıntısı — AYAKTA
+
+- **İddia:** Yayımlanmış bitki test setinde test genlerinin bir kısmı eğitimde başka izoformlarla yer alıyor.
+  Gen düzeyinde yeniden bölündüğünde EVlncRNA-net AUROC'u 0,849.
+- **Kanıt:**
+  - GeneID eşleştirmesiyle en az 11/32 test geni eğitimle örtüşüyor. Önceki "0/32" sonucu geçersizdi:
+    cd-hit-est-2d'nin varsayılan `-s2` (uzunluk farkı) ayarı kısa dizileri dışarıda bırakıyordu; 12-mer
+    containment ≥ 0,5 ile yeniden ölçüldü.
+  - Gen düzeyinde EVlncRNA-net 0,849; 3-mer SVM'e karşı eşleştirilmiş Δ = +0,064 [+0,026, +0,107].
+  - Betikler EVlncRNA-net çalışma kopyasında (`leakage_kmer.py`, `cross_species_evlncrnanet.py`);
+    Set A gen grupları bu repoda: `build_set_A_groups.py` → `data/raw/set_A_groups.csv`.
+- **Düzey:** Doğrudan ölçüm; bağımsız iki yöntemle (GeneID, 12-mer) doğrulandı.
+- **Sınırlılık:** Yalnız bitki alt kümesi. EVlncRNA-net tek tohumla yeniden eğitildi (çok tohumlu tekrar yapılmadı).
+
+## 2. Negatif tanımı kısayolu (eşleştirilmemiş negatifler) — AYAKTA
+
+- **İddia:** Aynı 84 pozitife karşı, eşleştirilmemiş negatiflerde yalnız uzunluk + GC yüksek AUROC veriyor;
+  eşleştirilmiş negatiflerde (N1) bu kısayol yok.
+- **Kanıt** (`run_negative_covariate_controls.py`, `results/negative_covariate_controls_results.csv`,
+  `logs/negcov_v2.log`; B1 düzeltmesinden sonra yeniden koşturuldu, değişmedi):
+
+  | Negatif tanımı | len + GC AUROC |
+  |---|---|
+  | N1 — 4 kovaryatta eşleştirilmiş Araport11 ncRNA | 0,465 (v0.2.3'te 0,479; fark 75 → 74 CV grubundan) |
+  | N2a — Ensembl yüksek verimli lncRNA | 0,814 |
+  | N2b — mRNA | 0,857 |
+
+  - N1'de EVlncRNA-net ile dinükleotid RF arasında fark saptanmadı: Δ = −0,009 [−0,068, +0,051].
+  - Kırpma testi: N2a'da eğitilmiş EVlncRNA-net, test dizileri merkezden 200 nt'ye kırpılınca 0,864 → 0,591.
+    Aynı test kendi modelimize uygulandı (C5): 0,763 → 0,682, yani düşüş 0,08 (EVlncRNA-net'te 0,27).
+- **Düzey:** Ön kayıtlı kontroller + kırpma ile nedensel test.
+- **Sınırlılık:** N1 Δ, B1 düzeltmesinden önceki 75 gruplu fold'larla hesaplandı. Homolog çift
+  (AT2G31585/AT5G48412) iki kolda da aynı biçimde mevcuttu, yani karşılaştırma kendi içinde adil;
+  topluluk testinde bu çiftin etkisi < 0,005 AUROC çıktı (B1). Ayrıca N1'in kendisi anotasyon sınıfında
+  eşleşmemiştir (bkz. iddia 5): "N1'de kısayol yok" ifadesi yalnız uzunluk/GC için geçerlidir.
+
+## 3. Türler arası kalibrasyon bozulması — AYAKTA
+
+- **İddia:** Arabidopsis'te (Set A, eşleştirilmemiş negatifler) eğitilen modeller düşük GC'li türlerde
+  (domates, biber) fazla, yüksek GC'li pirinçte az "fonksiyonel" çağırıyor.
+- **Kanıt** (`score_fasta_kmer.py`, `logs/score_*_v2.log`; A4 düzeltmesinden sonra yeniden koşturuldu,
+  birebir aynı). 3-mer SVM, konum (0 = Ath negatifleri gibi, 1 = Ath pozitifleri gibi çağrılıyor):
+
+  | Sorgu (RefSeq lncRNA, 1000) | Ort. GC | Konum |
+  |---|---|---|
+  | Arabidopsis (kontrol) | 0,393 | −0,09 |
+  | Domates | 0,356 | 0,85 |
+  | Biber | 0,368 | 0,92 |
+  | Pirinç | 0,492 | −0,41 |
+
+  - Tür içi GC gradyanı: biberde çağrı oranı GC Q1 → Q4: 0,84 → 0,17.
+  - Tür arka planına göre z-normalizasyon denendi ve reddedildi (kalibrasyonu düzeltmedi).
+- **Düzey:** Dört türde tutarlı yön; Arabidopsis kontrolü beklenen yerde.
+- **Sınırlılık:** Diğer türlerde etiket yok; konum doğruluk değil kalibrasyon ölçer. Sorgular tek
+  kaynaktan (RefSeq Gnomon modelleri).
+
+## 4. Eşleştirilmiş negatif topluluğu — GERİ ÇEKİLDİ
+
+- **Eski iddia:** 10 çekilişlik dinükleotid RF topluluğu Ath içi AUROC 0,76 ile dizi sinyalini taşıyor ve
+  domates/biber/pirinç konumunu ±0,3 içine çekiyor.
+- **Neden geri çekildi** (öldürme testleri, `results/kill_tests/summary.csv`):
+  - **C1 (KALDI):** Hiç dizi kullanmayan kovaryat modeli (bağlam, biyotip, gene uzaklık vb.) aynı CV'de
+    0,838–0,849. Negatifler 4 kovaryatta eşleşmiş ama anotasyon sınıfında eşleşmemiş: pozitiflerin %80'i
+    eski TAIR "ncRNA" biyotipli (negatiflerde %13), %79'u intergenik (negatiflerde %38).
+  - **C1b (KALDI):** Aynı bağlam ve biyotip içinde (intergenik ∩ ncRNA, 62 poz / 39 neg) Dinük RF
+    0,635–0,658, alt güven sınırı 0,499.
+  - **v2 (KALDI):** Negatifler bağlam × biyotip katmanında yeniden eşleştirildi. Anotasyon kısayolu kapandı
+    (C1 → 0,51), ama en kalabalık katmanda (62 pozitife 123 aday) uzunluk dengelenemedi: 4 kovaryat modeli
+    0,663–0,687, dizi modeli 0,679–0,688 (V2-1b kaldı). Kalibrasyon kriteri de kaldı (V2-4).
+  - **IV (KALDI):** Bkz. iddia 6.
+- Kodda duruyor ve tekrarlanabilir (`run_matching_ensemble.py --design v1|v2`), ama iddia olarak kullanılmaz.
+
+## 5. "Eşleştirmediğin özellik kısayola dönüşür" — YENİ, AYAKTA
+
+- **İddia:** Fonksiyonel–fonksiyonel olmayan lncRNA sınıflandırmasında başarı, negatif tanımında
+  eşleştirilmeyen özelliğe kayıyor:
+
+  | Negatif tanımı | Açık kalan kısayol | Kanıt |
+  |---|---|---|
+  | Eşleştirilmemiş (N2a, N2b) | Uzunluk, GC | len + GC AUROC 0,814 / 0,857 |
+  | 4 kovaryatta eşleştirilmiş (N1, v1) | Anotasyon sınıfı, genomik bağlam | dizi dışı kovaryat modeli 0,84 (C1) |
+  | Bağlam × biyotipte eşleştirilmiş (v2) | Uzunluk | 4 kovaryat modeli 0,68 ≈ dizi modeli 0,685 (V2-1b) |
+
+- **Düzey:** Üç bağımsız negatif tasarımında ön kayıtlı testlerle.
+- **Sınırlılık:** Yalnız Arabidopsis ve 84 pozitif. Biyotip kısayolu kısmen anotasyon tarihini
+  (iyi çalışılmış eski TAIR lokusları) yansıtıyor olabilir; bu, "hangi lncRNA'lar fonksiyonel etiketi
+  alıyor" sorusundaki seçilim yanlılığına işaret eder, ama bu veriyle ayrıştırılamaz.
+
+## 6. Karıştırıcıların üstüne dizi sinyali — YENİ, AYAKTA (yokluk kanıtı değil)
+
+- **İddia:** Uzunluk, GC, ekzon, izoform, bağlam, biyotip ve gene uzaklık bilindiğinde, dinükleotid
+  kompozisyonu bu veriyle anlamlı bilgi eklemiyor.
+- **Kanıt** (IV, `kill_tests/iv_incremental_value.py`, `results/kill_tests/iv_incremental_value.csv`,
+  commit 2efd129; kriter koşmadan önce sabitlendi):
+
+  | Topluluk | Model A (karıştırıcılar) | Model B (A + dinükleotid) | Δ [%95 GA] |
+  |---|---|---|---|
+  | E0 | 0,845 | 0,863 | +0,018 [−0,021, +0,057] |
+  | E1 | 0,857 | 0,867 | +0,010 [−0,024, +0,047] |
+  | E2 | 0,855 | 0,869 | +0,014 [−0,023, +0,052] |
+
+  3-mer ile Δ −0,009 ile +0,005 arası.
+- **Düzey:** Eşleştirilmiş bootstrap, aynı fold ve çekilişler.
+- **Sınırlılık:** Yokluk kanıtı değildir: üst sınıra göre dizi en fazla ~+0,05 AUROC ekliyor olabilir.
+  n = 84 pozitifle bundan küçük bir etkiyi gösterecek güç yok.
+
+---
+
+## Altyapı iddiaları (öldürme testi Blok A–B)
+
+| Test | Sonuç | Not |
+|---|---|---|
+| A1 temiz klon | Geçti | `results/` ile maks. fark 0 (v0.2.3) |
+| A2 yeni ortam | Geçti | `requirements.lock`'tan taze venv, fark 0 |
+| A4 uç girdiler | Geçti (düzeltme sonrası) | İlk koşu 3/10: N'li dizi sessizce p = 0,666, yinelenen ID sessiz kayıp. `read_fasta` doğrulaması + ACGT normalizasyonu eklendi. Verilerde yalnız 1 Set A dizisi etkilendi; sonuçlar değişmedi |
+| A5 skor tutarlılığı | Geçti | Sıra/ID bağımsız; tek tek ≤ 2,2e-16 |
+| A6 özellik doğruluğu | Geçti | Elle hesapla birebir |
+| B1 fold içi örtüşme | Geçti (düzeltme sonrası) | İlk koşu: homolog pozitif çifti fold'lar arasında. Homolojiye duyarlı gruplama eklendi; etki < 0,005 AUROC |
+| B2 BLAST paralog | Geçti | 6 homolog çift; çıkarınca düşüş 0,001 |
+| B3 sorgu–pozitif örtüşmesi | Geçti | 4 türde 0 |
+| B6 yinelenen dizi | Geçti | 410 dizide 0 |
+
+## Açık sınırlılıklar (tüm iddialar için)
+
+- EVLncRNAs 3.0'daki 59 Arabidopsis kaydının ne AGI'si ne accession'ı var (`data/raw/evlncrnas3_plant/unresolved_ath.csv`); negatif havuzdan yalnız 12-mer örtüşmesiyle dışlanabiliyorlar.
+- Pozitif sayısı 84; tüm güven aralıkları bu yüzden geniş.
+- Biberde ya da Solanaceae'de deneysel olarak doğrulanmış lncRNA seti yok.
+- Bağımsız dış doğrulama (protokol Blok F) yapılmadı.

@@ -1,0 +1,8 @@
+[cache] havuz /home/yasar/Desktop/plant_ncrna_core/cache/kt_pool.pkl dosyasından okundu (3679 lokus)
+Sorgu pepper: 1000 dizi (bilinen çıkarıldı: 0)
+OK   Topluluk Dinük RF: sıra+ID 0.0e+00 | tekrar 0.0e+00 | tek tek 2.2e-16
+OK   Topluluk 3-mer RF: sıra+ID 0.0e+00 | tekrar 0.0e+00 | tek tek 1.1e-16
+OK   Topluluk 3-mer SVM: sıra+ID 0.0e+00 | tekrar 0.0e+00 | tek tek 2.2e-16
+OK   CLI score_fasta_kmer: maks fark 0.0e+00 (300 dizi)
+
+### A5 Skor tutarlılığı: GEÇTİ — Dinük RF: sıra+ID 0.0e+00 | tekrar 0.0e+00 | tek tek 2.2e-16 | 3-mer RF: sıra+ID 0.0e+00 | tekrar 0.0e+00 | tek tek 1.1e-16 | 3-mer SVM: sıra+ID 0.0e+00 | tekrar 0.0e+00 | tek tek 2.2e-16 | CLI score_fasta_kmer: maks fark 0.0e+00 (300 dizi)

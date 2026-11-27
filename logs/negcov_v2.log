@@ -1,0 +1,19 @@
+N2a_len_matched (all 84 optimal 1-to-1 pairs): length Mann-Whitney p = 0.0000
+N2a_len_matched (balanced max pairs = 54/84, max |Δlen| = 308 nt):
+  Length: Pos mean=773.7 (med=682.5) | Neg mean=682.2 (med=595.0) | MW p=0.0552
+  GC    : Pos mean=0.3955 | Neg mean=0.3935 | MW p=0.7517
+
+======================================================================================================
+COVARIATE & LENGTH-MATCHED N2a CONTROLS (5-Fold StratifiedGroupKFold, seed=42)
+======================================================================================================
+                    Koşul Çift/Grup          Özellik Model 5-Fold AUROC (ort ± SS) Pooled OOF AUROC [%95 GA]
+       N1 (Matched ncRNA)   84 / 74 Kovaryat(len+GC)    RF         0.4652 ± 0.0781   0.4666 [0.3747, 0.5552]
+          N2a (HT lncRNA)  84 / 168 Kovaryat(len+GC)    RF         0.8135 ± 0.0257   0.8101 [0.7427, 0.8797]
+               N2b (mRNA)  84 / 168 Kovaryat(len+GC)    RF         0.8571 ± 0.0440   0.8460 [0.7846, 0.9013]
+N2a_len_matched (54 çift)   54 / 54 Kovaryat(len+GC)    RF         0.6237 ± 0.0627   0.6204 [0.5078, 0.7318]
+N2a_len_matched (54 çift)   54 / 54        Dinük(16)    RF         0.7450 ± 0.0642   0.7421 [0.6355, 0.8292]
+N2a_len_matched (54 çift)   54 / 54        Dinük(16)   SVM         0.7315 ± 0.0415   0.7301 [0.6300, 0.8303]
+N2a_len_matched (54 çift)   54 / 54        3-mer(64)    RF         0.7436 ± 0.0786   0.7466 [0.6464, 0.8316]
+N2a_len_matched (54 çift)   54 / 54        3-mer(64)   SVM         0.7781 ± 0.0505   0.7740 [0.6845, 0.8625]
+======================================================================================================
+Saved: negative_covariate_controls_results.csv

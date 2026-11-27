@@ -1,0 +1,12 @@
+[cache] havuz /home/yasar/Desktop/plant_ncrna_core/cache/kt_pool.pkl dosyasından okundu (3679 lokus)
+[tasarım] v2
+Evren: 501 benzersiz transkript; 12-mer indeksi kuruluyor...
+topluluk  : 150 fold×çekiliş kontrolü | lokus 0 | 12-mer çift 28 (benzersiz test dizisi 1)
+stabilite : 50 fold×çekiliş kontrolü | lokus 0 | 12-mer çift 0 (benzersiz test dizisi 0)
+orig      : 5 fold×çekiliş kontrolü | lokus 0 | 12-mer çift 0 (benzersiz test dizisi 0)
+
+Örnekler:
+       şema    tür        test      eğitim  değer
+topluluk E0 12-mer AT2G22482.1 AT2G07585.1    1.0
+
+### [v2] B1 Fold içi örtüşme: KALDI — lokus 0, 12-mer 28 (benzersiz çift 1); bkz. b1_fold_overlap_hits.csv

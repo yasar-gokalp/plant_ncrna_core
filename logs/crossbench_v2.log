@@ -1,0 +1,28 @@
+UYARI [read_fasta]: plant_test.fa: 1 dizide ACGT dışı karakter (en yüksek oran %3); bu k-mer'ler sayılmaz, frekanslar geçerli k-mer'lere göre normalize edilir
+UYARI [read_fasta]: cohort_84_pairs.fa: 9 yinelenen ID; yalnız son kayıt tutuldu (ör. ['AT1G06473.1', 'AT1G22403.2', 'AT3G57965.1'])
+Set A: 486 dizi (162 poz / 324 neg), 456 grup
+Set B: 168 satır, 74 birleşik grup; çapraz test için 159 benzersiz dizi
+
+Setler arası birebir aynı dizi: 73
+B dizilerinden A ile >=%50 12-mer örtüşen: 88/159 (poz 84, neg 4)
+A dizilerinden B ile >=%50 12-mer örtüşen: 103/486 (poz 99, neg 4)
+Etiket çakışması (B dizisi, A'da farklı etiketli bir diziyle örtüşüyor): 0
+
+B→A sızıntısız test: 63 poz (Ath: 29), 320 neg (Ath: 278)
+A→B sızıntısız: B'nin tüm pozitifleri A ile örtüştüğü için hesaplanamaz (n/a).
+
+=== İÇ CV (StratifiedGroupKFold, 5 kat) ===
+  Özellik Model A iç CV (fold ort±SS) A iç CV pooled (10 tohum) B iç CV (fold ort±SS) B iç CV pooled (10 tohum)
+Dinük(16)    RF           0.756±0.048               0.743±0.010           0.735±0.093               0.721±0.019
+Dinük(16)   SVM           0.745±0.036               0.743±0.011           0.696±0.069               0.690±0.019
+3-mer(64)    RF           0.758±0.035               0.755±0.006           0.734±0.073               0.715±0.013
+3-mer(64)   SVM           0.784±0.022               0.779±0.009           0.718±0.038               0.715±0.013
+
+=== ÇAPRAZ TEST (AUROC [%95 bootstrap GA]) ===
+  Özellik Model               A→B A→B sızıntısız               B→A  B→A (sadece Ath)    B→A sızıntısız B→A sızıntısız+Ath
+Dinük(16)    RF 0.771 [0.69-0.84]            n/a 0.740 [0.69-0.79] 0.792 [0.74-0.84] 0.599 [0.52-0.68]  0.664 [0.56-0.76]
+Dinük(16)   SVM 0.735 [0.66-0.82]            n/a 0.691 [0.64-0.74] 0.752 [0.70-0.81] 0.531 [0.45-0.62]  0.629 [0.51-0.74]
+3-mer(64)    RF 0.828 [0.77-0.89]            n/a 0.755 [0.70-0.81] 0.825 [0.78-0.87] 0.571 [0.48-0.65]  0.668 [0.56-0.78]
+3-mer(64)   SVM 0.862 [0.80-0.91]            n/a 0.741 [0.69-0.79] 0.811 [0.77-0.86] 0.534 [0.45-0.62]  0.630 [0.52-0.73]
+
+Kaydedildi: cross_benchmark_results.csv

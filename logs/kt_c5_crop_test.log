@@ -1,0 +1,12 @@
+[cache] havuz /home/yasar/Desktop/plant_ncrna_core/cache/kt_pool.pkl dosyasından okundu (3679 lokus)
+Çekirdek doğrulaması (Dinük RF E0): 0.769841269841 vs yayımlanan 0.769841269841
+Dinük RF: tam 0.763 | (a) 0.682 | (b) 0.688
+3-mer RF: tam 0.756 | (a) 0.681 | (b) 0.697
+3-mer SVM: tam 0.790 | (a) 0.696 | (b) 0.698
+
+    Model   tam  (a) yalnız test kırpık  düşüş (a)  (b) eğitim+test kırpık  düşüş (b)
+ Dinük RF 0.763                   0.682      0.081                   0.688      0.075
+ 3-mer RF 0.756                   0.681      0.075                   0.697      0.060
+3-mer SVM 0.790                   0.696      0.094                   0.698      0.092
+
+### C5 Kırpma testi: GEÇTİ — Dinük RF 0.763 -> (a) 0.682 [düşüş +0.081], (b) 0.688 [düşüş +0.075]

@@ -1,0 +1,14 @@
+UYARI [read_fasta]: plant_test.fa: 1 dizide ACGT dışı karakter (en yüksek oran %3); bu k-mer'ler sayılmaz, frekanslar geçerli k-mer'lere göre normalize edilir
+Eğitim seti: setA_ath (128 poz / 282 neg satır)
+tomato | Set A: 1000 dizi (>= 200 nt) | medyan uzunluk 949, ort GC 0.356
+Ath pozitifleri: medyan uzunluk 796, ort GC 0.384
+Çıkarılan (eğitim setiyle veya Set A pozitifleriyle >=%50 örtüşen): 0 | uzunluk/GC eşlenmiş alt küme: 760
+
+=== tomato | Set A: 'fonksiyonel' çağrı oranları (eğitim: setA_ath) ===
+    Model FPR (ref) Sens (ref) Konum 0=neg,1=poz Sorgu çağrı oranı Eşlenmiş altküme Ath içi AUROC  GC Q1→Q4
+len+GC RF      0.10       0.52              1.35   0.67 (672/1000)   0.66 (500/760)         0.821 0.82→0.18
+ Dinük RF      0.09       0.41              0.33   0.19 (194/1000)   0.19 (143/760)         0.750 0.28→0.07
+3-mer SVM      0.19       0.60              0.85   0.54 (539/1000)   0.52 (394/760)         0.793 0.68→0.21
+ 3-mer RF      0.05       0.36              0.25   0.13 (129/1000)    0.11 (85/760)         0.778 0.22→0.04
+
+Kaydedildi: data/external/refseq/refseq_tomato/lnc_1000_kmer_scores.csv, data/external/refseq/refseq_tomato/lnc_1000_call_rates.csv

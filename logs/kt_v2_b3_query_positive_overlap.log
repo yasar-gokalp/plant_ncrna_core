@@ -1,0 +1,12 @@
+[cache] havuz /home/yasar/Desktop/plant_ncrna_core/cache/kt_pool.pkl dosyasından okundu (3679 lokus)
+[tasarım] v2
+Sorgu ath: 988 dizi (bilinen çıkarıldı: 12)
+Sorgu tomato: 1000 dizi (bilinen çıkarıldı: 0)
+Sorgu pepper: 1000 dizi (bilinen çıkarıldı: 0)
+Sorgu rice: 1000 dizi (bilinen çıkarıldı: 0)
+ath    : aşama 1 0 sorgu | aşama 2 (skorlanan) 0 sorgu
+tomato : aşama 1 0 sorgu | aşama 2 (skorlanan) 0 sorgu
+pepper : aşama 1 0 sorgu | aşama 2 (skorlanan) 0 sorgu
+rice   : aşama 1 0 sorgu | aşama 2 (skorlanan) 0 sorgu
+
+### [v2] B3 Sorgu setlerinde pozitif: GEÇTİ — skorlanan kümede 0 eşleşme (aşama 1: 0)

@@ -1,0 +1,12 @@
+OK   N içeren (%30 N)           UYARI: UYARI [read_fasta]: in.fa: 1 dizide ACGT dışı karakter (en yüksek oran %28); bu 
+OK   IUPAC (R/Y, %30)           UYARI: UYARI [read_fasta]: in.fa: 1 dizide ACGT dışı karakter (en yüksek oran %30); bu 
+OK   <200 nt (150 nt)           UYARI: UYARI [read_fasta]: in.fa: 1 dizi <200 nt (lncRNA tanımı dışında; skor güvenilir
+OK   boş dizi                   UYARI: UYARI [read_fasta]: in.fa: 1 boş dizi; skorları anlamsız (ör. ['a'])
+OK   yinelenen ID               UYARI: UYARI [read_fasta]: in.fa: 1 yinelenen ID; yalnız son kayıt tutuldu (ör. ['a'])
+OK   başlıksız dizi             AÇIK HATA: /tmp/kt_a4_u7b294ou/in.fa: 1. satırda başlıksız dizi — FASTA kaydı '>' ile başlamalı
+OK   pipe başlık ID çakışması   UYARI: UYARI [read_fasta]: in.fa: 1 yinelenen ID; yalnız son kayıt tutuldu (ör. ['ID1']
+OK   küçük harf                 doğru işlendi (skor birebir)
+OK   U içeren (RNA)             doğru işlendi (skor birebir)
+OK   CRLF satır sonu            doğru işlendi (skor birebir)
+
+### A4 Uç girdiler: GEÇTİ — 10/10 durum doğru

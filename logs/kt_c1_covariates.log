@@ -1,0 +1,29 @@
+[cache] havuz /home/yasar/Desktop/plant_ncrna_core/cache/kt_pool.pkl dosyasından okundu (3679 lokus)
+Çekirdek doğrulaması (Dinük RF E0): 0.769841269841 vs yayımlanan 0.769841269841
+
+Tek kovaryat AUROC (poz vs tüm negatifler):
+  krom                         0.518
+  iplik_n                      0.501
+  log_uzaklık                  0.658  <-- kısayol adayı (>=0.65)
+  yakın_kodlayan               0.703  <-- kısayol adayı (>=0.65)
+  loc_end0                     0.504
+  exon_count                   0.524
+  isoform_count                0.537
+  biyotip(lncRNA)              0.831  <-- kısayol adayı (>=0.65)
+
+Bağlam / biyotip dağılımı (poz | neg):
+label       neg  poz
+bağlam              
+antisense   165   16
+intergenik  121   66
+intronik      1    0
+örtüşen      32    2
+label    neg  poz
+biyotip          
+lncRNA   276   17
+ncRNA     43   67
+E0: kovaryat-yalnız AUROC 0.838 [0.777, 0.893]
+E1: kovaryat-yalnız AUROC 0.849 [0.789, 0.903]
+E2: kovaryat-yalnız AUROC 0.847 [0.790, 0.898]
+
+### C1 Geniş kovaryat: KALDI — AUROC 0.838 0.849 0.847; GA'lar 0.5 içermiyor; kısayol adayı: log_uzaklık, yakın_kodlayan, biyotip(lncRNA)

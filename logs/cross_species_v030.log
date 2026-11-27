@@ -1,0 +1,14 @@
+UYARI [read_fasta]: plant_test.fa: 1 dizide ACGT dışı karakter (en yüksek oran %3); bu k-mer'ler sayılmaz, frekanslar geçerli k-mer'lere göre normalize edilir
+Eğitim (Ath): 128 poz / 282 neg
+Mısır: 16/32 | Monokot: 22/42 | Diğer dikot: 12 poz, 0 neg
+Ath-dışı test dizilerinden Ath eğitimiyle >=%50 12-mer örtüşen: 0/76
+(EVlncRNA-net skor dosyası yok: data/external/evlncrnanet/cross_species_evlncrnanet_scores.csv — tablo onsuz)
+
+=== TÜR-DIŞI TEST (Ath'de eğit) | AUROC [%95 GA] ===
+    Model  Ath içi CV AUROC Ath içi Sens       Mısır AUROC  Mısır Sens     Monokot AUROC Diğer dikot Sens
+len+GC RF 0.821 [0.78-0.86]         0.52 0.605 [0.44-0.77] 0.06 (1/16) 0.602 [0.46-0.74]     0.92 (11/12)
+ Dinük RF 0.750 [0.69-0.80]         0.41 0.697 [0.52-0.86] 0.00 (0/16) 0.663 [0.52-0.81]      0.50 (6/12)
+3-mer SVM 0.793 [0.74-0.84]         0.60 0.629 [0.47-0.78] 0.06 (1/16) 0.584 [0.44-0.72]     0.83 (10/12)
+ 3-mer RF 0.778 [0.73-0.83]         0.36 0.662 [0.48-0.84] 0.00 (0/16) 0.640 [0.48-0.78]      0.42 (5/12)
+
+Kaydedildi: cross_species_results.csv

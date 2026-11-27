@@ -34,3 +34,4 @@ C3 Kodlama benzerliği (özgün kriter),GEÇTİ,Dinük RF maks |ρ| tüm diziler
 [v2] B3 Sorgu setlerinde pozitif,GEÇTİ,skorlanan kümede 0 eşleşme (aşama 1: 0),225c350,2026-11-27T20:19:13
 [v2] B6 Yinelenen dizi,KALDI,1 çift (alt dizi neg-neg: 1),225c350,2026-11-27T20:19:17
 [v2] C4 Permütasyon null,GEÇTİ,"gözlenen 0.685 vs null 0.504±0.028 (%99 0.565, n=100), p=0.0099",225c350,2026-11-27T20:26:15
+IV Artımlı değer (dinükleotid),KALDI,A 0.845 0.857 0.855 | B 0.863 0.867 0.869 | Δ +0.018 +0.010 +0.014; en düşük alt GA -0.024,2efd129,2026-11-27T20:43:46

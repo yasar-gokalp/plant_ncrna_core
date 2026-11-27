@@ -1,0 +1,13 @@
+Sütun sırası: K2[:5]=['AA', 'AC', 'AG', 'AT', 'CA'] K3[:5]=['AAA', 'AAC', 'AAG', 'AAT', 'ACA']
+AAAA       Dinük(16)  maks fark 0.0e+00 | toplam 1.000000000000 -> OK
+AAAA       3-mer(64)  maks fark 0.0e+00 | toplam 1.000000000000 -> OK
+ACGTACGT   Dinük(16)  maks fark 0.0e+00 | toplam 1.000000000000 -> OK
+ACGTACGT   3-mer(64)  maks fark 0.0e+00 | toplam 1.000000000000 -> OK
+GGCC       Dinük(16)  maks fark 0.0e+00 | toplam 1.000000000000 -> OK
+GGCC       3-mer(64)  maks fark 0.0e+00 | toplam 1.000000000000 -> OK
+TTGCA      Dinük(16)  maks fark 0.0e+00 | toplam 1.000000000000 -> OK
+TTGCA      3-mer(64)  maks fark 0.0e+00 | toplam 1.000000000000 -> OK
+Rastgele diziler Dinük(16): toplam-1 maks sapma 1.1e-16
+Rastgele diziler 3-mer(64): toplam-1 maks sapma 0.0e+00
+
+### A6 Özellik doğruluğu: GEÇTİ — elle hesapla birebir, toplam=1

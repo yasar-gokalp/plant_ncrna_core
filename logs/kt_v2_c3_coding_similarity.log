@@ -1,0 +1,17 @@
+[cache] havuz /home/yasar/Desktop/plant_ncrna_core/cache/kt_pool.pkl dosyasından okundu (3679 lokus)
+[tasarım] v2
+Çekirdek doğrulaması [v2] (Dinük RF E0): 0.685208333333 vs yayımlanan 0.685208333333
+              orf  fickett
+label                     
+neg medyan  147.0   0.5262
+poz medyan  150.0   0.4513
+
+    Model       ρ ORF (tüm)   ρ Fickett (tüm)  maks |ρ| tüm  maks |ρ| sınıf içi  tam AUROC  ORF-eşl.  düşüş ORF  Fickett-eşl.  düşüş Fickett
+ Dinük RF +0.10 +0.07 +0.08 -0.33 -0.31 -0.28         0.328               0.331      0.684     0.715     -0.031         0.680          0.005
+ 3-mer RF +0.18 +0.17 +0.21 -0.39 -0.37 -0.32         0.389               0.348      0.691     0.717     -0.026         0.675          0.016
+3-mer SVM +0.15 +0.15 +0.15 -0.41 -0.39 -0.35         0.412               0.380      0.716     0.747     -0.031         0.688          0.028
+Ham değerler (Dinük RF): maks sınıf içi |ρ| = 0.331308 | maks tüm |ρ| = 0.328386
+
+### [v2] C3 Kodlama benzerliği (özgün kriter): KALDI — Dinük RF maks |ρ| tüm diziler 0.33 (ORF +0.10 +0.07 +0.08; Fickett -0.33 -0.31 -0.28); ORF-eşleşmiş düşüş -0.031
+
+### [v2] C3 Kodlama benzerliği (değişiklik 2, geçerli): KALDI — Dinük RF maks sınıf içi |ρ| 0.3313 (ham); düşüş ORF -0.031, Fickett +0.005

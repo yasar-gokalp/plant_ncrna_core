@@ -1,0 +1,31 @@
+[cache] havuz /home/yasar/Desktop/plant_ncrna_core/cache/kt_pool.pkl dosyasından okundu (3679 lokus)
+[tasarım] v2
+Çekirdek doğrulaması [v2] (Dinük RF E0): 0.685208333333 vs yayımlanan 0.685208333333
+
+    Model             katman n poz/neg (E0)    AUROC (3 top.)  en düşük alt GA
+ Dinük RF      biyotip=ncRNA         67/317 0.693 0.682 0.686            0.597
+ Dinük RF     biyotip=lncRNA          17/83 0.653 0.683 0.707            0.496
+ Dinük RF intergenik ∩ ncRNA         62/297 0.680 0.667 0.673            0.579
+ 3-mer RF      biyotip=ncRNA         67/317 0.696 0.704 0.707            0.611
+ 3-mer RF     biyotip=lncRNA          17/83 0.630 0.618 0.658            0.476
+ 3-mer RF intergenik ∩ ncRNA         62/297 0.685 0.689 0.692            0.598
+3-mer SVM      biyotip=ncRNA         67/317 0.722 0.714 0.745            0.633
+3-mer SVM     biyotip=lncRNA          17/83 0.647 0.664 0.689            0.497
+3-mer SVM intergenik ∩ ncRNA         62/297 0.708 0.697 0.729            0.612
+
+Negatif HAVUZ (3679 lokus) bağlam × biyotip:
+biyotip     lncRNA  ncRNA
+bağlam                   
+antisense     1255     92
+intergenik    2053    123
+intronik         2      0
+örtüşen        147      7
+
+Pozitifler bağlam × biyotip:
+biyotip     lncRNA  ncRNA
+bağlam                   
+antisense       12      4
+intergenik       4     62
+örtüşen          1      1
+
+### [v2] C1b Biyotip katmanları: KALDI — biyotip=ncRNA: 0.693 0.682 0.686 (alt GA 0.597, n 67/317); biyotip=lncRNA: 0.653 0.683 0.707 (alt GA 0.496, n 17/83); intergenik ∩ ncRNA: 0.680 0.667 0.673 (alt GA 0.579, n 62/297)

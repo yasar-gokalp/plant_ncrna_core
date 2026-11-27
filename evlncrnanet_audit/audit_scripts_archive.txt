@@ -1,0 +1,606 @@
+
+========================================================
+DOSYA: run_eval.py
+========================================================
+
+import torch
+import numpy as np
+from sklearn.metrics import classification_report, confusion_matrix, matthews_corrcoef, roc_auc_score
+from train import Biodata
+from model import mynet
+from torch_geometric.loader import DataLoader
+
+device = torch.device('cpu')
+
+# Model yükleme
+model = mynet(label_num=2, K=3, d=3, node_hidden_dim=3, other_feature_dim=128, other_feature_dim_in=4000).to(device)
+checkpoint = torch.load('model/plant.ckpt', map_location=device)
+model.load_state_dict(checkpoint)
+model.eval()
+
+# Test verisini yükleme ve kodlama
+data = Biodata(fasta_file='dataset/plant/plant_test.fa', feature_file='dataset/plant/test_fea.npz', K=3, d=3)
+testset = data.encode(thread=4)
+
+with open('dataset/plant/plant_test_label', 'r') as f:
+    labels = [int(x.strip()) for x in f.readlines()]
+
+loader = DataLoader(testset, batch_size=32, shuffle=False, follow_batch=['x_src', 'x_dst'])
+
+all_preds = []
+all_probs = []
+
+with torch.no_grad():
+    for batch in loader:
+        batch = batch.to(device)
+        out = model(batch)
+        probs = torch.softmax(out, dim=1)[:, 1]
+        preds = out.argmax(dim=1)
+        
+        all_probs.extend(probs.cpu().numpy().tolist())
+        all_preds.extend(preds.cpu().numpy().tolist())
+
+# Metrikleri hesaplama
+cm = confusion_matrix(labels, all_preds)
+tn, fp, fn, tp = cm.ravel()
+mcc = matthews_corrcoef(labels, all_preds)
+auc = roc_auc_score(labels, all_probs)
+
+print("\n" + "="*50)
+print("             EVlncRNA-net BITKI TEST SONUÇLARI")
+print("="*50)
+print(f"Karmaşıklık Matrisi (Confusion Matrix):")
+print(f"TN: {tn} | FP: {fp}  (Toplam Negatif: 64)")
+print(f"FN: {fn} | TP: {tp}  (Toplam Pozitif: 32)")
+print("-" * 50)
+print(f"Sensitivity / Recall (Pozitif Doğruluğu) : {tp / (tp + fn):.4f}")
+print(f"Specificity (Negatif Doğruluğu)         : {tn / (tn + fp):.4f}")
+print(f"Accuracy (Genel Doğruluk)               : {(tp + tn) / len(labels):.4f}")
+print(f"MCC (Matthews Correlation Coef)         : {mcc:.4f}")
+print(f"AUROC (ROC-AUC Skoru)                   : {auc:.4f}")
+print("="*50)
+print("\nDetaylı Sınıflandırma Raporu:")
+print(classification_report(labels, all_preds, target_names=['Negatif (0)', 'Pozitif (1)'], digits=4))
+
+========================================================
+DOSYA: run_eval_human.py
+========================================================
+
+import torch
+import numpy as np
+from sklearn.metrics import classification_report, confusion_matrix, matthews_corrcoef, roc_auc_score
+from train import Biodata
+from model import mynet
+from torch_geometric.loader import DataLoader
+
+device = torch.device('cpu')
+
+# İnsan modeli: fnode_nn=False, node_hidden_dim=3, other_feature_dim_in=2000
+model = mynet(label_num=2, K=3, d=3, node_hidden_dim=3, fnode_nn=False, other_feature_dim=128, other_feature_dim_in=2000).to(device)
+checkpoint = torch.load('model/human.ckpt', map_location=device)
+model.load_state_dict(checkpoint)
+model.eval()
+
+data = Biodata(fasta_file='dataset/human/human_test.fa', feature_file='dataset/human/test_fea.npz', K=3, d=3)
+testset = data.encode(thread=4)
+
+with open('dataset/human/human_test_label', 'r') as f:
+    labels = [int(x.strip()) for x in f.readlines()]
+
+loader = DataLoader(testset, batch_size=64, shuffle=False, follow_batch=['x_src', 'x_dst'])
+
+all_preds, all_probs = [], []
+
+with torch.no_grad():
+    for batch in loader:
+        batch = batch.to(device)
+        out = model(batch)
+        all_probs.extend(torch.softmax(out, dim=1)[:, 1].cpu().numpy().tolist())
+        all_preds.extend(out.argmax(dim=1).cpu().numpy().tolist())
+
+cm = confusion_matrix(labels, all_preds)
+tn, fp, fn, tp = cm.ravel()
+mcc = matthews_corrcoef(labels, all_preds)
+auc = roc_auc_score(labels, all_probs)
+
+print("\n" + "="*50)
+print("             EVlncRNA-net İNSAN TEST SONUÇLARI")
+print("="*50)
+print(f"Toplam Test Örneği: {len(labels)}")
+print(f"TN: {tn} | FP: {fp}  (Negatif Toplam: {tn+fp})")
+print(f"FN: {fn} | TP: {tp}  (Pozitif Toplam: {tp+fn})")
+print("-" * 50)
+print(f"Sensitivity / Recall : {tp / (tp + fn):.4f}")
+print(f"Specificity          : {tn / (tn + fp):.4f}")
+print(f"Accuracy             : {(tp + tn) / len(labels):.4f}")
+print(f"MCC                  : {mcc:.4f}")
+print(f"AUROC                : {auc:.4f}")
+print("="*50)
+print(classification_report(labels, all_preds, target_names=['Negatif (0)', 'Pozitif (1)'], digits=4))
+
+========================================================
+DOSYA: leakage_kmer.py
+========================================================
+
+"""
+leakage_kmer.py - EVlncRNA-net bitki test seti icin duzeltilmis sizinti analizi.
+
+Neden yeni betik?
+  1) cd-hit-est-2d varsayilan -s2 1.0 ile sadece egitimdeki dizi testtekinden
+     UZUN (ya da esit) ise kumeleme yapar. Testteki dizi daha uzunsa (or. XR_969892.1,
+     3467 nt vs egitim 3333 nt) eslesme hic aranmaz -> "0/32" sonucu guvenilir degil.
+  2) homology_check.py'deki "identity" = skor / uzun dizi boyu; skor bosluk
+     cezalarini da icerdigi icin gercek benzerligin ALT siniridir ve ilk 1500 nt
+     ile sinirlidir -> bazi sizintilar kaciyor (or. NR_139788.1, NR_143949.1).
+
+Yontem: her test dizisinin 12-mer'lerinin, egitimdeki herhangi bir dizinin
+12-mer kumesinde bulunma orani (containment). Hem pozitifler hem negatifler
+icin hesaplanir. Repo kok dizininden calistirin:  python leakage_kmer.py
+"""
+import numpy as np
+import torch
+from scipy.stats import hypergeom
+from sklearn.metrics import matthews_corrcoef, roc_auc_score
+from torch_geometric.loader import DataLoader
+from train import Biodata
+from model import mynet
+
+K = 12
+THRESHOLDS = [0.3, 0.5, 0.7]
+MAIN_T = 0.5
+N_BOOT = 2000
+rng = np.random.default_rng(42)
+
+
+def load(fa, lab):
+    lines = open(fa).read().splitlines()
+    labels = [int(x) for x in open(lab).read().split()]
+    recs = [(lines[i][1:].split()[0], lines[i + 1].upper()) for i in range(0, len(lines), 2)]
+    assert len(recs) == len(labels), "FASTA ve etiket sayisi uyusmuyor"
+    return recs, labels
+
+
+def acc(h):
+    p = h.split('|')
+    return p[3] if len(p) >= 4 else h
+
+
+def kmers(s):
+    return {s[i:i + K] for i in range(len(s) - K + 1)}
+
+
+def boot_auc(y, p):
+    y, p = np.asarray(y), np.asarray(p)
+    pos, neg = np.where(y == 1)[0], np.where(y == 0)[0]
+    vals = []
+    for _ in range(N_BOOT):  # sinif-tabakali bootstrap
+        idx = np.concatenate([rng.choice(pos, len(pos)), rng.choice(neg, len(neg))])
+        vals.append(roc_auc_score(y[idx], p[idx]))
+    return np.percentile(vals, [2.5, 97.5])
+
+
+# --- 1. Model tahminleri (run_eval.py ile ayni ayarlar) ---
+model = mynet(label_num=2, K=3, d=3, node_hidden_dim=3, other_feature_dim=128, other_feature_dim_in=4000)
+model.load_state_dict(torch.load('model/plant.ckpt', map_location='cpu'))
+model.eval()
+testset = Biodata(fasta_file='dataset/plant/plant_test.fa', feature_file='dataset/plant/test_fea.npz', K=3, d=3).encode(thread=4)
+probs, preds = [], []
+with torch.no_grad():
+    for b in DataLoader(testset, batch_size=32, shuffle=False, follow_batch=['x_src', 'x_dst']):
+        out = model(b)
+        probs += torch.softmax(out, 1)[:, 1].tolist()
+        preds += out.argmax(1).tolist()
+
+te, y = load('dataset/plant/plant_test.fa', 'dataset/plant/plant_test_label')
+tr, ytr = load('dataset/plant/plant_train.fa', 'dataset/plant/plant_train_label')
+tr_k = [(acc(h), kmers(s), l) for (h, s), l in zip(tr, ytr)]
+
+# --- 2. Containment ---
+cont = []
+for (h, s), l in zip(te, y):
+    k = kmers(s)
+    best = max(tr_k, key=lambda t: len(k & t[1]))
+    cont.append((acc(h), len(k & best[1]) / max(1, len(k)), best[0], best[2]))
+
+print(f"=== {K}-mer containment: test -> egitim ===")
+for t in THRESHOLDS:
+    np_ = sum(1 for c, l in zip(cont, y) if l == 1 and c[1] >= t)
+    nn_ = sum(1 for c, l in zip(cont, y) if l == 0 and c[1] >= t)
+    print(f"  >= {t:.1f}: pozitif {np_}/{sum(y)} | negatif {nn_}/{len(y) - sum(y)}")
+
+print(f"\n=== Sizan pozitifler (>= {MAIN_T}) ===")
+leaked = [i for i, (c, l) in enumerate(zip(cont, y)) if l == 1 and c[1] >= MAIN_T]
+for i in sorted(leaked, key=lambda i: -cont[i][1]):
+    a, f, b, bl = cont[i]
+    print(f"  {a:14} {f:.2f} <- {b:14} (egitim etiketi {bl}) | p={probs[i]:.3f} | {'TP' if preds[i] == 1 else 'FN'}")
+
+# --- 3. Sizan vs temiz pozitiflerde basari ---
+pos_idx = [i for i, l in enumerate(y) if l == 1]
+clean_pos = [i for i in pos_idx if i not in leaked]
+tp_leak = sum(preds[i] for i in leaked)
+tp_clean = sum(preds[i] for i in clean_pos)
+tp_all = tp_leak + tp_clean
+# H0: TP'ler pozitifler arasinda rastgele dagiliyor. P(sizan grupta >= tp_leak TP)
+p_h = hypergeom.sf(tp_leak - 1, len(pos_idx), tp_all, len(leaked))
+print(f"\nSizan pozitif TP: {tp_leak}/{len(leaked)} | Temiz pozitif TP: {tp_clean}/{len(clean_pos)}")
+print(f"Hipergeometrik tek-yonlu p = {p_h:.3f}")
+
+# --- 4. Metrikler + bootstrap %95 GA ---
+def report(name, idx):
+    yy = [y[i] for i in idx]; pp = [probs[i] for i in idx]; pr = [preds[i] for i in idx]
+    lo, hi = boot_auc(yy, pp)
+    tp = sum(1 for a, b in zip(yy, pr) if a == 1 and b == 1)
+    print(f"{name:10} n={len(idx):3} ({sum(yy)} poz) | AUROC {roc_auc_score(yy, pp):.3f} [%95 GA {lo:.3f}-{hi:.3f}] "
+          f"| MCC {matthews_corrcoef(yy, pr):.3f} | Sens {tp}/{sum(yy)}")
+
+print()
+report("Tum test", list(range(len(y))))
+report("Sizintisiz", [i for i in range(len(y)) if i not in leaked])
+
+========================================================
+DOSYA: plant_pos_audit.py
+========================================================
+
+import urllib.request
+import xml.etree.ElementTree as ET
+import numpy as np
+from Bio import SeqIO
+from Bio.SeqUtils import gc_fraction
+from collections import defaultdict
+
+def load_positives(fa_path, lbl_path):
+    labels = [int(x.strip()) for x in open(lbl_path)]
+    seqs = list(SeqIO.parse(fa_path, 'fasta'))
+    pos = {}
+    for s, l in zip(seqs, labels):
+        if l == 1:
+            parts = s.id.split('|')
+            acc = parts[3] if len(parts) >= 4 else s.id
+            pos[acc] = gc_fraction(s.seq) * 100
+    return pos
+
+train_pos = load_positives('dataset/plant/plant_train.fa', 'dataset/plant/plant_train_label')
+test_pos = load_positives('dataset/plant/plant_test.fa', 'dataset/plant/plant_test_label')
+
+all_accs = list(train_pos.keys()) + list(test_pos.keys())
+meta = {}
+
+# NCBI API'den 50'şerli paketler halinde çek
+for i in range(0, len(all_accs), 50):
+    batch = all_accs[i:i+50]
+    url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=nuccore&id=" + ",".join(batch) + "&retmode=xml"
+    req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+    with urllib.request.urlopen(req) as resp:
+        root = ET.fromstring(resp.read())
+    for doc in root.findall(".//DocSum"):
+        acc, title = "", ""
+        for item in doc.findall("Item"):
+            if item.attrib.get("Name") == "AccessionVersion":
+                acc = item.text
+            elif item.attrib.get("Name") == "Title":
+                title = item.text
+        is_pred = "PREDICTED:" in title
+        clean_title = title.replace("PREDICTED:", "").strip()
+        words = clean_title.split()
+        species = f"{words[0]} {words[1]}" if len(words) >= 2 else clean_title
+        meta[acc] = (species, is_pred)
+
+def summarize(name, pos_dict):
+    sp_gc = defaultdict(list)
+    pred_count = 0
+    for acc, gc in pos_dict.items():
+        sp, is_pred = meta.get(acc, ("Bilinmeyen", False))
+        sp_gc[sp].append(gc)
+        if is_pred:
+            pred_count += 1
+    print(f"\n=== {name} (Toplam Pozitif: {len(pos_dict)} | PREDICTED: {pred_count}) ===")
+    for sp, gcs in sorted(sp_gc.items(), key=lambda x: len(x[1]), reverse=True):
+        print(f"  {sp:<24} | n={len(gcs):<3} | GC Ort: {np.mean(gcs):.2f}% ± {np.std(gcs):.2f}% (Medyan: {np.median(gcs):.2f}%)")
+
+summarize("EĞİTİM POZİTİFLERİ", train_pos)
+summarize("TEST POZİTİFLERİ", test_pos)
+
+========================================================
+DOSYA: model.py
+NOT: Bitki: 200 (bu dosya). İnsan: cnn1 ve cnn2'de ilk değeri 50 yapın (yazarların kod yorumundaki talimat).
+========================================================
+
+import os
+import numpy as np
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+import torch_geometric.nn as pyg_nn
+from torch_geometric.data import DataLoader
+import torch.optim as optim
+from torch.utils.data.sampler import WeightedRandomSampler
+
+import copy
+import random
+import heapq
+import re
+import matplotlib.pyplot as plt
+from Bio import SeqIO
+from collections import Counter
+from utilis import Biodata
+
+
+import torch.nn as nn
+import torch.nn.functional as F
+from torch.autograd import Variable
+
+class FocalLoss(nn.Module):
+    r"""
+        This criterion is a implemenation of Focal Loss, which is proposed in
+        Focal Loss for Dense Object Detection.
+
+            Loss(x, class) = - \alpha (1-softmax(x)[class])^gamma \log(softmax(x)[class])
+
+        The losses are averaged across observations for each minibatch.
+
+        Args:
+            alpha(1D Tensor, Variable) : the scalar factor for this criterion
+            gamma(float, double) : gamma > 0; reduces the relative loss for well-classiﬁed examples (p > .5),
+                                   putting more focus on hard, misclassiﬁed examples
+            size_average(bool): By default, the losses are averaged over observations for each minibatch.
+                                However, if the field size_average is set to False, the losses are
+                                instead summed for each minibatch.
+
+
+    """
+
+    def __init__(self, class_num=2, alpha=None, gamma=1., size_average=True):
+        super(FocalLoss, self).__init__()
+        if alpha is None:
+            self.alpha = Variable(torch.ones(class_num, 1))
+        else:
+            if isinstance(alpha, Variable):
+                self.alpha = alpha
+            else:
+                self.alpha = Variable(alpha)
+        self.gamma = gamma
+        self.class_num = class_num
+        self.size_average = size_average
+
+    def forward(self, inputs, targets):
+        N = inputs.size(0)
+        C = inputs.size(1)
+        P = F.softmax(inputs,dim=1)
+
+        class_mask = inputs.data.new(N, C).fill_(0)
+        class_mask = Variable(class_mask)
+        ids = targets.view(-1, 1)
+        class_mask.scatter_(1, ids.data, 1.)
+        #print(class_mask)
+
+
+        if inputs.is_cuda and not self.alpha.is_cuda:
+            self.alpha = self.alpha.cuda()
+        alpha = self.alpha[ids.data.view(-1)]
+
+        probs = (P*class_mask).sum(1).view(-1,1)
+
+        log_p = probs.log()
+        #print('probs size= {}'.format(probs.size()))
+        #print(probs)
+
+        batch_loss = -alpha*(torch.pow((1-probs), self.gamma))*log_p
+        #print('-----bacth_loss------')
+        #print(batch_loss)
+
+
+        if self.size_average:
+            loss = batch_loss.mean()
+        else:
+            loss = batch_loss.sum()
+        return loss
+
+class mynet(nn.Module):
+    def __init__(self, label_num,other_feature_dim_in=None ,other_feature_dim=None, K=3, d=3, node_hidden_dim=3, gcn_dim=128, gcn_layer_num=4,
+                 cnn_dim=64, cnn_layer_num=3, cnn_kernel_size=8, fc_dim=128, dropout_rate=0.2, pnode_nn=True,
+                 fnode_nn=True):
+        super(mynet, self).__init__()
+        self.label_num = label_num
+        self.pnode_dim = d
+        self.pnode_num = 4 ** (2 * K)
+        self.fnode_num = 4 ** K
+        self.node_hidden_dim = node_hidden_dim
+        self.gcn_dim = gcn_dim
+        self.gcn_layer_num = gcn_layer_num
+        self.cnn_dim = cnn_dim
+        self.cnn_layer_num = cnn_layer_num
+        self.cnn_kernel_size = cnn_kernel_size
+        self.fc_dim = fc_dim
+        self.dropout = dropout_rate
+        self.pnode_nn = pnode_nn
+        self.fnode_nn = fnode_nn
+        self.other_feature_dim = other_feature_dim
+        self.other_feature_dim_in=other_feature_dim_in
+
+        self.pnode_d = nn.Linear(self.pnode_num * self.pnode_dim, self.pnode_num * self.node_hidden_dim)
+        self.fnode_d = nn.Linear(self.fnode_num, self.fnode_num * self.node_hidden_dim)
+
+        self.gconvs_1 = nn.ModuleList()
+        self.gconvs_2 = nn.ModuleList()
+        #老鼠的kernel_size第一位数应该为50
+        #植物为200
+
+        self.cnn1=nn.Conv2d(in_channels=1,out_channels=32,kernel_size=(200,4),stride=(1,1),padding=0)
+        self.cnn2=nn.Conv2d(in_channels=32,out_channels=128,kernel_size=(200,1),stride=(1,1),padding=0)
+        self.batchnorm=nn.BatchNorm2d(128)
+        self.pol=nn.AdaptiveMaxPool2d(1)
+        self.fcone=nn.Linear(128,self.other_feature_dim)
+
+        self.drop=nn.Dropout(0.3)#植物老鼠0.3  人类
+        self.batchnorm2 = nn.BatchNorm1d(256)
+
+
+        if self.pnode_nn:
+            pnode_dim_temp = self.node_hidden_dim
+        else:
+            pnode_dim_temp = self.pnode_dim
+
+        if self.fnode_nn:
+            fnode_dim_temp = self.node_hidden_dim
+        else:
+            fnode_dim_temp = 1
+
+        for l in range(self.gcn_layer_num):
+            if l == 0:
+                self.gconvs_1.append(pyg_nn.SAGEConv((fnode_dim_temp, pnode_dim_temp), self.gcn_dim))
+                self.gconvs_2.append(pyg_nn.SAGEConv((self.gcn_dim, fnode_dim_temp), self.gcn_dim))
+            else:
+                self.gconvs_1.append(pyg_nn.SAGEConv((self.gcn_dim, self.gcn_dim), self.gcn_dim))
+                self.gconvs_2.append(pyg_nn.SAGEConv((self.gcn_dim, self.gcn_dim), self.gcn_dim))
+
+        self.lns = nn.ModuleList()
+        for l in range(self.gcn_layer_num - 1):
+            self.lns.append(nn.LayerNorm(self.gcn_dim))
+
+        self.convs = nn.ModuleList()
+        for l in range(self.cnn_layer_num):
+            if l == 0:
+                self.convs.append(
+                    nn.Conv1d(in_channels=self.gcn_dim, out_channels=self.cnn_dim, kernel_size=self.cnn_kernel_size))
+            else:
+                self.convs.append(
+                    nn.Conv1d(in_channels=self.cnn_dim, out_channels=self.cnn_dim, kernel_size=self.cnn_kernel_size))
+
+        if self.other_feature_dim:
+            self.d1 = nn.Linear((self.pnode_num - (self.cnn_kernel_size - 1) * self.cnn_layer_num) * self.cnn_dim,
+                                self.fc_dim)
+            self.d2 = nn.Linear(self.fc_dim + self.other_feature_dim, self.fc_dim + self.other_feature_dim)
+            self.d3 = nn.Linear(self.fc_dim + self.other_feature_dim, self.label_num)
+        else:
+            self.d1 = nn.Linear((self.pnode_num - (self.cnn_kernel_size - 1) * self.cnn_layer_num) * self.cnn_dim,
+                                self.fc_dim)
+            self.d2 = nn.Linear(self.fc_dim, self.label_num)
+
+    def forward(self, data):
+        x_f = data.x_src
+        x_p = data.x_dst
+        edge_index_forward = data.edge_index[:, ::2]
+        edge_index_backward = data.edge_index[[1, 0], :][:, 1::2]
+        if self.other_feature_dim:
+            onex=data.other_feature
+            onex = torch.reshape(onex, ((int(onex.shape[0]/self.other_feature_dim_in),self.other_feature_dim_in, 4)))
+            onex =onex.unsqueeze(3)
+            onex = onex.permute(0, 3, 1, 2)
+            #print(onex.shape)
+            onex = self.cnn1(onex)
+            onex = self.cnn2(onex)
+            onex = self.batchnorm(onex)
+            onex = F.relu(onex)
+            onex = self.pol(onex)
+            onex = onex.squeeze()
+            other_feature = self.fcone(onex)
+
+            # transfer primary nodes
+        if self.pnode_nn:
+            x_p = torch.reshape(x_p, (-1, self.pnode_num * self.pnode_dim))
+            x_p = self.pnode_d(x_p)
+            x_p = torch.reshape(x_p, (-1, self.node_hidden_dim))
+        else:
+            x_p = torch.reshape(x_p, (-1, self.pnode_dim))
+
+        # transfer feature nodes
+        if self.fnode_nn:
+            x_f = torch.reshape(x_f, (-1, self.fnode_num))
+            x_f = self.fnode_d(x_f)
+            x_f = torch.reshape(x_f, (-1, self.node_hidden_dim))
+        else:
+            x_f = torch.reshape(x_f, (-1, 1))
+
+        for i in range(self.gcn_layer_num):
+            x_p = self.gconvs_1[i]((x_f, x_p), edge_index_forward)
+            x_p = F.relu(x_p)
+            x_p = F.dropout(x_p, p=self.dropout, training=self.training)
+            x_f = self.gconvs_2[i]((x_p, x_f), edge_index_backward)
+            x_f = F.relu(x_f)
+            x_f = F.dropout(x_f, p=self.dropout, training=self.training)
+            if not i == self.gcn_layer_num - 1:
+                x_p = self.lns[i](x_p)
+                x_f = self.lns[i](x_f)
+
+        x = torch.reshape(x_p, (-1, self.gcn_dim, self.pnode_num))
+
+        for i in range(self.cnn_layer_num):
+            x = self.convs[i](x)
+            x = F.relu(x)
+            if not i == 0:
+                x = F.dropout(x, p=self.dropout, training=self.training)
+
+        if self.other_feature_dim:
+            x = x.flatten(start_dim=1)
+            x = self.d1(x)
+            x = F.relu(x)
+            x = self.d2(torch.cat([x, other_feature], 1))
+            x=self.batchnorm2(x)
+            x=self.drop(x)
+            x = F.relu(x)
+            out = self.d3(x)
+            #out = F.softmax(out, dim=1)
+
+        else:
+            x = x.flatten(start_dim=1)
+            x = self.d1(x)
+            x = F.relu(x)
+            out = self.d2(x)
+            # out = F.softmax(x, dim=1)
+
+        return out
+========================================================
+DOSYA: full_locus_check.py
+NOT: tmp_te_pos.fa ve tmp_tr_pos.fa = dataset/plant/plant_test.fa ve plant_train.fa içinden etiketi 1 olan pozitif diziler.
+========================================================
+
+import urllib.request, re
+
+def get_accs(p):
+    accs = []
+    with open(p) as f:
+        for line in f:
+            if line.startswith('>'):
+                parts = [x for x in line.strip()[1:].split('|') if x]
+                acc = parts[3] if len(parts) >= 4 else parts[0].split()[0]
+                accs.append(acc)
+    return accs
+
+test_ids = get_accs('tmp_te_pos.fa')
+train_ids = get_accs('tmp_tr_pos.fa')
+print(f"Test: {len(test_ids)}, Train: {len(train_ids)} (ornek: {test_ids[0]}, {train_ids[0]})")
+
+all_ids = list(set(test_ids + train_ids))
+gene_map = {}
+
+for i in range(0, len(all_ids), 40):
+    batch = all_ids[i:i+40]
+    url = 'https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=' + ','.join(batch) + '&rettype=gb&retmode=text'
+    req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+    text = urllib.request.urlopen(req).read().decode()
+    for rec in text.split('\n//\n'):
+        ver = re.search(r'VERSION\s+(\S+)', rec)
+        if not ver: continue
+        acc = ver.group(1)
+        gid = re.search(r'GeneID:(\d+)', rec)
+        locus = re.search(r'/locus_tag="([^"]+)"', rec)
+        gene = re.search(r'/gene="([^"]+)"', rec)
+        id_val = f"GeneID:{gid.group(1)}" if gid else (f"Locus:{locus.group(1)}" if locus else (f"Gene:{gene.group(1)}" if gene else None))
+        if id_val:
+            gene_map[acc] = id_val
+
+train_genes = {}
+for x in train_ids:
+    if x in gene_map:
+        train_genes.setdefault(gene_map[x], []).append(x)
+
+leaked = []
+print(f"\nNCBI'dan eslesen toplam kayit: {len(gene_map)} / {len(all_ids)}")
+print("--- SIZAN TEST POZITIFLERI (GEN DUZEYI) ---")
+for tid in test_ids:
+    g = gene_map.get(tid)
+    if g and g in train_genes:
+        leaked.append((tid, g, train_genes[g]))
+        print(f"SIZINTI: {tid} -> {g} (Train: {', '.join(train_genes[g])})")
+
+print(f"\nKesin sizan pozitif sayisi: {len(leaked)} / {len(test_ids)}")

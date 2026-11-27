@@ -1,7 +1,5 @@
 # plant\_ncrna\_core – Öldürme Testi Protokolü
 
-# plant\_ncrna\_core – Öldürme Testi Protokolü
-
 Nov 27, 2026 · @yasar
 
 ## Kurallar ve karar kuralı

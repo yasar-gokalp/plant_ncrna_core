@@ -1,0 +1,72 @@
+=== EVlncRNA-net BITKI MODELI DENETIM LOGU (Mon Nov 23 08:01:07 PM +03 2026) ===
+
+[1] MODEL BOYUTU VE KOD YAMASI
+-rw------- 1 yasar yasar 709M Aug 19  2024 model/plant.ckpt
+        #老鼠的kernel_size第一位数应该为50
+        #植物为200
+
+        self.cnn1=nn.Conv2d(in_channels=1,out_channels=32,kernel_size=(200,4),stride=(1,1),padding=0)
+        self.cnn2=nn.Conv2d(in_channels=32,out_channels=128,kernel_size=(200,1),stride=(1,1),padding=0)
+        self.batchnorm=nn.BatchNorm2d(128)
+
+[2] TEST METRIKLERI (run_eval.py)
+/home/yasar/Desktop/EVlncRNA_net/EVLncRNA-net/venv/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+Encoding sequences...
+/home/yasar/Desktop/EVlncRNA_net/EVLncRNA-net/venv/lib/python3.12/site-packages/torch_geometric/data/collate.py:142: UserWarning: Unable to accurately infer 'num_nodes' from the attribute set '{'x_dst', 'edge_index', 'other_feature', 'x_src'}'. Please explicitly set 'num_nodes' as an attribute of 'data' to suppress this warning
+  repeats = [store.num_nodes or 0 for store in stores]
+
+==================================================
+             EVlncRNA-net BITKI TEST SONUÇLARI
+==================================================
+Karmaşıklık Matrisi (Confusion Matrix):
+TN: 59 | FP: 5  (Toplam Negatif: 64)
+FN: 9 | TP: 23  (Toplam Pozitif: 32)
+--------------------------------------------------
+Sensitivity / Recall (Pozitif Doğruluğu) : 0.7188
+Specificity (Negatif Doğruluğu)         : 0.9219
+Accuracy (Genel Doğruluk)               : 0.8542
+MCC (Matthews Correlation Coef)         : 0.6644
+AUROC (ROC-AUC Skoru)                   : 0.9199
+==================================================
+
+Detaylı Sınıflandırma Raporu:
+              precision    recall  f1-score   support
+
+ Negatif (0)     0.8676    0.9219    0.8939        64
+ Pozitif (1)     0.8214    0.7188    0.7667        32
+
+    accuracy                         0.8542        96
+   macro avg     0.8445    0.8203    0.8303        96
+weighted avg     0.8522    0.8542    0.8515        96
+
+
+[3] TEST POZITIFLERI TUR DAGILIMI (parse_species.py)
+
+=== TEST SETİNDEKİ 32 POZİTİFİN TÜR DAĞILIMI ===
+Arabidopsis thaliana: 26
+Zea mays: 3
+PREDICTED: Cucumis: 1
+Solanum lycopersicum: 1
+PREDICTED: Zea: 1
+Toplam Pozitif: 32
+
+[4] GC, UZUNLUK VE 9 FN ANALIZI (gc_and_fn_check.py)
+=== 1. EĞİTİM SETİ GC (%) DAĞILIMI ===
+Pozitif (n=130): Medyan 38.83% | Ortalama 39.48% ± 5.24%
+Negatif (n=260): Medyan 40.87% | Ortalama 41.09% ± 4.88%
+
+=== 2. TEST POZİTİFLERİ GC (%) DAĞILIMI ===
+Doğru Bilinenler / TP (n=23): Medyan 36.43% | Ortalama 36.81% ± 3.38%
+Kaçırılanlar / FN     (n=9): Medyan 40.28% | Ortalama 40.16% ± 4.29%
+
+=== 3. KAÇIRILAN 9 POZİTİFİN (FN) TAM LİSTESİ ===
+KJ731903.1   | Zea mays                 | Uzunluk: 384   | GC: 37.50%
+KJ732080.1   | Zea mays                 | Uzunluk: 1227  | GC: 45.07%
+KJ732143.1   | Zea mays                 | Uzunluk: 997   | GC: 46.44%
+NR_139742.1  | Arabidopsis thaliana     | Uzunluk: 592   | GC: 36.82%
+NR_143570.1  | Arabidopsis thaliana     | Uzunluk: 483   | GC: 40.58%
+NR_143947.1  | Arabidopsis thaliana     | Uzunluk: 720   | GC: 36.81%
+NR_144062.1  | Arabidopsis thaliana     | Uzunluk: 384   | GC: 33.07%
+NR_144287.1  | Arabidopsis thaliana     | Uzunluk: 705   | GC: 40.28%
+XR_561214.3  | PREDICTED: Zea           | Uzunluk: 564   | GC: 44.86%

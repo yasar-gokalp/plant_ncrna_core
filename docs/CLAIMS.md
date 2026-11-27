@@ -9,9 +9,9 @@ Savunma notları (beklenen itirazlar ve cevapları): [`docs/DEFENSE_NOTES.md`](D
 
 | # | İddia | Durum |
 |---|---|---|
-| 1 | EVlncRNA-net'in bitki test setinde gen düzeyinde sızıntı var; gen düzeyinde yeniden bölünce başarı düşüyor | **Ayakta** |
+| 1 | EVlncRNA-net'in bitki test setinde gen düzeyinde sızıntı var; sızan genlerin hepsi doğru tahmin ediliyor; AUROC düşüşü mevcut test setinde gösterilemiyor, düşüş duyarlılık ve MCC'de | **Ayakta** |
 | 2 | Eşleştirilmemiş negatiflerde uzunluk + GC tek başına yüksek AUROC veriyor (kısayol); EVlncRNA-net bu kısayola dayanıyor | **Ayakta** |
-| 3 | Arabidopsis'te eğitilen modeller başka türlerde GC'ye bağlı olarak yanlış kalibre oluyor | **Ayakta** |
+| 3 | Arabidopsis'te eğitilen modeller başka türlerde yanlış kalibre oluyor; tür içinde hata GC ile ilişkili | **Ayakta** |
 | 4 | Eşleştirilmiş negatiflerle kurulan topluluk, dizi sinyalini koruyup tür kaymasını gideriyor | **Geri çekildi** |
 | 5 | Eşleştirmediğin özellik kısayola dönüşüyor: her negatif tanımı bir kısayol açıyor | **Yeni, ayakta** |
 | 6 | Bilinen karıştırıcıların üstüne dizi kompozisyonu sinyali bu veriyle gösterilemiyor | **Yeni, ayakta (yokluk kanıtı değil)** |
@@ -21,17 +21,26 @@ Savunma notları (beklenen itirazlar ve cevapları): [`docs/DEFENSE_NOTES.md`](D
 
 ## 1. EVlncRNA-net gen düzeyi sızıntısı — AYAKTA
 
-- **İddia:** Yayımlanmış bitki test setinde test genlerinin bir kısmı eğitimde başka izoformlarla yer alıyor.
-  Gen düzeyinde yeniden bölündüğünde EVlncRNA-net AUROC'u 0,849.
-- **Kanıt:**
-  - GeneID eşleştirmesiyle en az 11/32 test geni eğitimle örtüşüyor. Önceki "0/32" sonucu geçersizdi:
-    cd-hit-est-2d'nin varsayılan `-s2` (uzunluk farkı) ayarı kısa dizileri dışarıda bırakıyordu; 12-mer
-    containment ≥ 0,5 ile yeniden ölçüldü.
-  - Gen düzeyinde EVlncRNA-net 0,849; 3-mer SVM'e karşı eşleştirilmiş Δ = +0,064 [+0,026, +0,107].
-  - Betikler EVlncRNA-net çalışma kopyasında (`leakage_kmer.py`, `cross_species_evlncrnanet.py`);
-    Set A gen grupları bu repoda: `build_set_A_groups.py` → `data/raw/set_A_groups.csv`.
-- **Düzey:** Doğrudan ölçüm; bağımsız iki yöntemle (GeneID, 12-mer) doğrulandı.
-- **Sınırlılık:** Yalnız bitki alt kümesi. EVlncRNA-net tek tohumla yeniden eğitildi (çok tohumlu tekrar yapılmadı).
+- **İddia:** Yayımlanmış bitki test setinde test pozitiflerinin bir kısmı eğitimde aynı genin başka
+  izoformlarıyla yer alıyor ve bu pozitiflerin hepsi doğru tahmin ediliyor. Ancak mevcut test setinde
+  AUROC düşüşü istatistiksel olarak gösterilemiyor; düşüş duyarlılık ve MCC'de.
+- **Kanıt** (`evlncrnanet_audit/evlncrna_net_audit_evidence.txt`):
+
+  | | Değer |
+  |---|---|
+  | Yayımlanan bitki modeli, orijinal test (n = 96) | AUROC 0,920 [0,861–0,967]; duyarlılık 0,72 (23/32); MCC 0,66 |
+  | Sızan pozitif | GeneID ile en az 11/32; 12-mer containment ≥ 0,5 ile 8/32 (8'i de GeneID'li 11'in içinde) |
+  | Sızan pozitiflerde başarı | 8/8 doğru; temiz pozitiflerde 15/24 (%62,5); tek yönlü hipergeometrik p = 0,047 (post hoc) |
+  | Sızıntısız test (n = 88) | AUROC 0,895 [0,822–0,954] (GA örtüşüyor); duyarlılık 0,63; MCC 0,58 |
+  | Gen düzeyinde yeniden bölüp eğitince (farklı test seti) | AUROC 0,849; 3-mer SVM'e karşı eşleştirilmiş Δ +0,064 [+0,026, +0,107] |
+
+  - Önceki "0/32" sonucu geçersizdi: cd-hit-est-2d'nin varsayılan `-s2` ayarı uzunluğu çok farklı dizileri
+    karşılaştırmadan eliyordu.
+  - Betikler: `evlncrnanet_audit/` (sızıntı: `leakage_kmer.py`, `test_locus_audit.py`, `full_locus_check.py`;
+    gen düzeyinde yeniden eğitim: `retrain_plant_group_cv.py`); Set A gen grupları: `build_set_A_groups.py`.
+- **Düzey:** Doğrudan ölçüm; sızıntı iki bağımsız tanımla (GeneID, 12-mer) doğrulandı.
+- **Sınırlılık:** Test seti küçük (32 pozitif) ve %90'ı Arabidopsis; AUROC farkını gösterecek güç yok.
+  8/8 bulgusu post hoc. EVlncRNA-net tek tohumla yeniden eğitildi.
 
 ## 2. Negatif tanımı kısayolu (eşleştirilmemiş negatifler) — AYAKTA
 
@@ -73,7 +82,10 @@ Savunma notları (beklenen itirazlar ve cevapları): [`docs/DEFENSE_NOTES.md`](D
   - Tür arka planına göre z-normalizasyon denendi ve reddedildi (kalibrasyonu düzeltmedi).
 - **Düzey:** Dört türde tutarlı yön; Arabidopsis kontrolü beklenen yerde.
 - **Sınırlılık:** Diğer türlerde etiket yok; konum doğruluk değil kalibrasyon ölçer. Sorgular tek
-  kaynaktan (RefSeq Gnomon modelleri).
+  kaynaktan (RefSeq Gnomon modelleri). GC tek açıklama değil: uzunluğu ve GC'si Ath pozitiflerine
+  eşlenmiş sorgu alt kümesinde de aşırı çağrı sürüyor (3-mer SVM, biber 0,57 → 0,52; domates 0,54 → 0,52).
+  Ath RefSeq kontrolü diğer türlerin sorgularından kısa (medyan 342 nt; domates 949, biber 1322, pirinç 1000),
+  yani birebir karşılaştırılabilir bir kontrol değil.
 
 ## 4. Eşleştirilmiş negatif topluluğu — GERİ ÇEKİLDİ
 

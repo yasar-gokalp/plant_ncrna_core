@@ -6,7 +6,7 @@ This repository contains the data-preparation, benchmarking and audit code behin
 functional plant lncRNA prediction, plus a pre-registered kill-test suite that was run against our own
 positive claim and withdrew it.
 
-Tagged release for this README: **`v0.3.1`** (see *Changes*). Claim ledger: [`docs/CLAIMS.md`](docs/CLAIMS.md).
+Tagged release for this README: **`v0.3.2`** (see *Changes*). Claim ledger: [`docs/CLAIMS.md`](docs/CLAIMS.md).
 Kill-test protocol (criteria fixed before running, with all amendments): [`docs/kill_test_protocol.md`](docs/kill_test_protocol.md).
 
 ---
@@ -15,9 +15,9 @@ Kill-test protocol (criteria fixed before running, with all amendments): [`docs/
 
 | # | Finding | Status | Key numbers |
 |---|---|---|---|
-| 1 | The EVlncRNA-net plant test set leaks at gene level (isoforms of test genes in training) | stands | ≥ 11/32 test genes; gene-level AUROC 0.849 |
+| 1 | The EVlncRNA-net plant test set leaks at gene level (isoforms of test genes in training) | stands | ≥ 11/32 test positives share a gene with training; leaked positives 8/8 correct vs 15/24 clean (p = 0.047, post hoc); AUROC 0.920 → 0.895 without leaked items (CIs overlap, drop not demonstrable; sensitivity 0.72 → 0.63, MCC 0.66 → 0.58); retrained on gene-level splits 0.849 |
 | 2 | Unmatched negatives admit a length/GC shortcut | stands | length+GC alone: 0.814 (Ensembl lncRNA), 0.857 (mRNA) vs 0.465 (matched); centre-crop to 200 nt: EVlncRNA-net 0.864 → 0.591 |
-| 3 | Arabidopsis-trained models mis-calibrate across species along GC | stands | 3-mer SVM "position" (0 = called like negatives, 1 = like positives): tomato 0.85, pepper 0.92, Arabidopsis control −0.09, rice −0.41 |
+| 3 | Arabidopsis-trained models mis-calibrate across species; within species the error tracks GC | stands | 3-mer SVM "position" (0 = called like negatives, 1 = like positives): tomato 0.85, pepper 0.92, Arabidopsis control −0.09, rice −0.41 |
 | 4 | A matched-negative ensemble carries a sequence signal and fixes cross-species calibration | **withdrawn** | failed kill tests C1, C1b, v2 (V2-1b, V2-4), IV |
 | 5 | Whatever the negative design leaves unmatched becomes the shortcut | new | unmatched → length/GC (0.81–0.86); 4-covariate matched → annotation class/context (non-sequence model 0.84); context×biotype matched → length (covariates 0.68 ≈ sequence 0.685) |
 | 6 | Sequence composition adds no demonstrable information beyond known confounders | new (not proof of absence) | confounders only 0.845–0.857; + dinucleotides 0.863–0.869; ΔAUROC +0.010 to +0.018, all 95% CIs include 0 (upper bounds ≤ +0.057) |
@@ -60,8 +60,9 @@ The protocol was committed before any test was run. Every result, including fail
 | `logs/` | Logs of every kill-test and re-baselining run |
 | `legacy/` | Superseded scripts and an earlier Rust prototype (`legacy/ncrna_core`). Not maintained. |
 
-Experiments that retrain EVlncRNA-net itself (gene-level re-split, crop test, cross-species EVlncRNA-net
-scoring) live in a separate working copy of the EVlncRNA-net repository.
+Experiments that evaluate or retrain EVlncRNA-net itself (leakage audit, gene-level re-split, crop test,
+cross-species EVlncRNA-net scoring) are in [`evlncrnanet_audit/`](evlncrnanet_audit/README.md); they run
+inside a clone of the upstream EVlncRNA-net repository.
 
 ---
 
@@ -177,10 +178,15 @@ otherwise. See [`kill_tests/README.md`](kill_tests/README.md).
 - 59 EVLncRNAs 3.0 *Arabidopsis* records have neither AGI nor accession; they can be excluded from the negative pool only via 12-mer overlap.
 - Biotype ("ncRNA" vs "lncRNA" in Araport11) partly reflects annotation history; the annotation shortcut may mix biology with ascertainment of well-studied loci, which this data cannot separate.
 - The N1 comparison EVlncRNA-net vs dinucleotide RF (Δ −0.009 [−0.068, +0.051]) predates the homology-aware grouping (75 vs 74 groups); the one homologous pair was present in both arms.
-- No validated pepper or Solanaceae lncRNAs; cross-species results measure calibration, not accuracy.
+- No validated pepper or Solanaceae lncRNAs; cross-species results measure calibration, not accuracy. Cross-species over-calling persists in query subsets length/GC-matched to the Arabidopsis positives (pepper 0.57 → 0.52), so it is not explained by GC alone; the Arabidopsis RefSeq control is shorter (median 342 nt) than the other species' queries (950–1320 nt).
+- The EVlncRNA-net test set is 90% *Arabidopsis*; EVlncRNA-net was retrained with a single seed.
 - No independent external validation yet (protocol block F).
 
 ## Changes
+**v0.3.2** (27 Nov 2026) — EVlncRNA-net audit scripts and evidence added (`evlncrnanet_audit/`); finding 1 restated
+with the leak-free AUROC (drop not demonstrable; sensitivity/MCC drop); finding 3 restated (GC tracks the error
+within species, not the sole cause).
+
 **v0.3.1** (27 Nov 2026) — final kill-test protocol (all amendments and results) in `docs/`; `results/cross_species_results.csv`
 regenerated with the EVlncRNA-net scores included (set `EVNET_SCORES` to the score file from the EVlncRNA-net working copy).
 

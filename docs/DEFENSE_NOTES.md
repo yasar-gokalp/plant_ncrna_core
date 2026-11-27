@@ -20,8 +20,17 @@ AGI'si ve accession'ı olmayan 59 kayıt. Etiket gürültüsü ayrım gücünü 
 bulduğumuz kısayollar gürültüyle açıklanamaz.
 
 **3. "Neden EVlncRNA-net'i kendi setleriyle değil, yeniden bölerek değerlendirdin?"**
-Çünkü yayımlanan test setinde en az 11/32 test geni eğitimde başka izoformlarla yer alıyor. İzoformlar
-neredeyse aynı dizi olduğu için bu bir sızıntıdır. Gen düzeyinde bölünce EVlncRNA-net 0,849.
+İkisini de yaptık. Yayımlanan test setinde en az 11/32 test pozitifi eğitimde aynı genin başka
+izoformlarıyla yer alıyor. Sızan 8 pozitifin (12-mer tanımı) 8'i de doğru tahmin ediliyor, temizlerde bu
+oran 15/24. Ama dürüst olmak gerekirse: sızanlar çıkarılınca AUROC 0,920'den 0,895'e iniyor ve güven
+aralıkları örtüşüyor, yani mevcut test setinde AUROC düşüşünü gösteremiyoruz; düşüş duyarlılıkta
+(0,72 → 0,63) ve MCC'de (0,66 → 0,58). Gen düzeyinde baştan bölüp yeniden eğitince 0,849 çıkıyor, ama bu
+farklı bir test seti, doğrudan 0,920 ile karşılaştırılmamalı.
+
+**3b. "Sızıntı var ama AUROC düşmüyorsa ne önemi var?"**
+Üç nedenle önemli: (1) sızan pozitiflerin hepsi doğru tahmin ediliyor, yani model bu örneklerde ezberden
+yararlanıyor; (2) test seti çok küçük (32 pozitif), AUROC farkını gösterecek güç yok, yokluğu kanıtlanmış
+değil; (3) asıl büyük etki negatif tanımından geliyor (bulgu 2): uzunluk + GC tek başına 0,81–0,86.
 
 **4. "Önce '0/32 sızıntı' demiştin, sonra 11/32 oldu. Hangisi doğru?"**
 11/32. İlk sayı cd-hit-est-2d'nin varsayılan `-s2` ayarı yüzünden yanlıştı: bu ayar, uzunlukları çok
@@ -37,9 +46,10 @@ kullanıyor (kırpma testinde 0,864 → 0,591). Karmaşık model kısayolu daha 
 
 **6. "Uzunluk ve GC farkı biyolojik olarak anlamlı olamaz mı?"**
 Olabilir. Ama o zaman model "fonksiyonel lncRNA"yı değil, "uzun ve belli GC'deki transkripti" öğrenmiş
-olur. Kanıt: kırpma testinde EVlncRNA-net'in başarısı büyük ölçüde gidiyor (0,27 düşüş), türler arasında
-GC'ye bağlı kalibrasyon bozuluyor (biber konum 0,92, pirinç −0,41). Biyolojik bir sinyal türden türe GC
-ile bu kadar kaymazdı.
+olur. Kanıt: kırpma testinde EVlncRNA-net'in başarısı büyük ölçüde gidiyor (0,27 düşüş) ve türler arasında
+kalibrasyon bozuluyor (biber konum 0,92, pirinç −0,41). Dikkat: türler arası kaymayı yalnız GC'ye
+bağlamıyoruz; uzunluk/GC eşlenmiş alt kümede de sürüyor. Tür içinde ise hata GC çeyrekleriyle açıkça
+değişiyor (biberde çağrı oranı 0,84 → 0,17).
 
 **7. "Anotasyon modeli 0,85 veriyorsa, belki anotasyon özellikleri gerçekten fonksiyonu yansıtıyor?"**
 Kısmen yansıtıyor olabilir: fonksiyonel lncRNA'ların daha çok intergenik olması biyolojik olabilir.

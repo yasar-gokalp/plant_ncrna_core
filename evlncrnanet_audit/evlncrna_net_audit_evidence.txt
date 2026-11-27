@@ -1,0 +1,43 @@
+================================================================================
+EVLncRNA-net YENİDEN ÜRETİM VE METODOLOJİK DENETİM KAYITLARI
+================================================================================
+
+1. İNSAN MODELİ (human.ckpt, n=2121):
+- Accuracy: 0.8581 | AUROC: 0.8976 | MCC: 0.6728
+- Sensitivity: 0.7115 (503/707) | Specificity: 0.9314 (1317/1414)
+- Parametreler: fnode_nn=False, other_feature_dim_in=2000, kernel_size=(50,4)
+
+2. BİTKİ MODELİ (plant.ckpt, n=96):
+- Accuracy: 0.8542 | AUROC: 0.9199 | MCC: 0.6644
+- Sensitivity: 0.7188 (23/32)  | Specificity: 0.9219 (59/64)
+- Parametreler: other_feature_dim_in=4000, kernel_size=(200,4)
+
+3. İZOFORM SIZINTISI (İKİ TANIM):
+Not: Sızıntı iki farklı tanımla ölçüldü:
+  (a) 12-mer örtüşmesi >= 0.5 -> 8/32 pozitif (aşağıdaki sızıntısız metrikler bu tanıma göre hesaplandı).
+  (b) NCBI GeneID ile aynı gen (tüm 32 test pozitifi tarandı; 162 kayıttan 132'sinde GeneID mevcut) -> en az 11/32 pozitif (8'in tamamı dahil).
+Negatiflerde gen düzeyinde örtüşme: 0/64 (Ensembl gen ID).
+
+NCBI GeneID ile doğrulanan 11 sızan test pozitifi:
+  - XR_969892.1 -> GeneID:105435934 (Train: XR_969893.1, XR_969894.1)
+  - NR_139788.1 -> GeneID:5007723   (Train: NR_139786.1, NR_139784.1)
+  - NR_143585.1 -> GeneID:5007816   (Train: NR_143586.1)              [sadece GeneID tanımı]
+  - NR_143714.1 -> GeneID:10723131  (Train: NR_143713.1)
+  - NR_140774.1 -> GeneID:5007962   (Train: NR_140776.1, NR_140770.1, NR_140775.1, NR_140769.1)
+  - NR_141631.1 -> GeneID:5008039   (Train: NR_141632.1)
+  - NR_141636.1 -> GeneID:825531    (Train: NR_141634.1)
+  - NR_143949.1 -> GeneID:5008069   (Train: NR_143948.1)
+  - NR_141704.1 -> GeneID:5008097   (Train: NR_141706.1)              [sadece GeneID tanımı]
+  - NR_141720.1 -> GeneID:5008112   (Train: NR_141722.1)
+  - NR_144091.1 -> GeneID:5008126   (Train: NR_144089.1, NR_144090.1, NR_144088.1) [sadece GeneID tanımı]
+
+4. SIZINTI ETKİSİ (12-mer >= 0.5 alt kümesi, 8 pozitif):
+- Sızan pozitiflerde başarı: 8/8 TP (Tek yönlü hipergeometrik p = 0.047, post-hoc)
+- Temiz pozitiflerde başarı: 15/24 TP (%62.5)
+- Sızıntısız Test (n=88): Sensitivity 0.625, MCC 0.581
+- Tüm test AUROC 0.920 [%95 GA 0.861–0.967]; sızıntısız 0.895 [%95 GA 0.822–0.954] — GA'lar örtüşüyor, AUROC düşüşü gösterilemedi; düşüş MCC ve sensitivity'de.
+
+5. TAKSONOMİK YANLILIK:
+- Test seti: Pozitiflerin %81.3'ü (26/32), negatiflerin %93.8'i (60/64), toplamda %89.6'sı (86/96) Arabidopsis thaliana.
+- Mısır (Zea mays) pozitifleri: 0/4 doğru (tamamı FN; n=4, gözlem).
+================================================================================

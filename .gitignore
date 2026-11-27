@@ -27,3 +27,6 @@ data/raw/evlncrnas3_plant/lncRNA_plant.csv
 
 # Harici veriler (README > Data preparation)
 data/external/
+
+# Öldürme testi önbelleği
+cache/

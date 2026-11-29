@@ -1,0 +1,7 @@
+[cache] havuz /home/yasar/Desktop/plant_ncrna_core/cache/kt_pool.pkl dosyasından okundu (3679 lokus)
+[tasarım] v1
+f=0.2: motif AATCGGGACA, 17 pozitif | Δ +0.032 [+0.011, +0.058] -> YAKALANDI
+f=0.4: motif AATCGGGACA, 34 pozitif | Δ +0.058 [+0.027, +0.094] -> YAKALANDI
+f=0.6: motif AATCGGGACA, 50 pozitif | Δ +0.090 [+0.049, +0.137] -> YAKALANDI
+
+### FX-F2 Güç (pozitif kontrol): GEÇTİ — f=0.2: Δ +0.032 [+0.011, +0.058] | f=0.4: Δ +0.058 [+0.027, +0.094] | f=0.6: Δ +0.090 [+0.049, +0.137]; en küçük yakalanan f = 0.2

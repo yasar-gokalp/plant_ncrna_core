@@ -1,0 +1,23 @@
+nohup: ignoring input
+[cache] havuz /home/yasar/Desktop/plant_ncrna_core/cache/kt_pool.pkl dosyasından okundu (3679 lokus)
+[tasarım] v1
+[PlantRNA-FM] motifsiz E0: Δ +0.032 [+0.005, +0.064]
+[PlantRNA-FM] f=0.2: Δ motifli +0.035 | artış +0.003 [-0.003, +0.008] -> görmez
+[PlantRNA-FM] f=0.4: Δ motifli +0.042 | artış +0.009 [+0.001, +0.018] -> GÖRÜR
+[PlantRNA-FM] f=0.6: Δ motifli +0.048 | artış +0.016 [+0.003, +0.031] -> GÖRÜR
+
+### [post-hoc] Motif artışı (PlantRNA-FM): GEÇTİ — f=0.2: +0.003 [-0.003, +0.008] | f=0.4: +0.009 [+0.001, +0.018] | f=0.6: +0.016 [+0.003, +0.032]; görülen en küçük f = 0.4
+[CNN] motifsiz E0: Δ +0.037 [+0.017, +0.063]
+[CNN] f=0.2: Δ motifli +0.032 | artış -0.005 [-0.024, +0.015] -> görmez
+[CNN] f=0.4: Δ motifli +0.058 | artış +0.020 [-0.004, +0.048] -> görmez
+[CNN] f=0.6: Δ motifli +0.090 | artış +0.053 [+0.020, +0.089] -> GÖRÜR
+
+### [post-hoc] Motif artışı (CNN): GEÇTİ — f=0.2: -0.005 [-0.024, +0.015] | f=0.4: +0.021 [-0.004, +0.048] | f=0.6: +0.053 [+0.020, +0.089]; görülen en küçük f = 0.6
+
+     temsil   f  Δ motifsiz  Δ motifli   artış     alt    üst  görür
+PlantRNA-FM 0.2      0.0323     0.0348  0.0026 -0.0027 0.0082  False
+PlantRNA-FM 0.4      0.0323     0.0415  0.0093  0.0011 0.0178   True
+PlantRNA-FM 0.6      0.0323     0.0483  0.0161  0.0034 0.0315   True
+        CNN 0.2      0.0372     0.0324 -0.0048 -0.0237 0.0146  False
+        CNN 0.4      0.0372     0.0576  0.0205 -0.0045 0.0483  False
+        CNN 0.6      0.0372     0.0900  0.0529  0.0202 0.0890   True

@@ -315,7 +315,7 @@ def planted_map(seqs, pos_ids, frac, motif_len=10, copies=2, seed=11):
     motif = "".join(rng.choice(list("ACGT"), motif_len))
     chosen = set(rng.choice(sorted(pos_ids), int(round(frac * len(pos_ids))), replace=False))
     out = dict(seqs)
-    for t in chosen:
+    for t in sorted(chosen):                               # küme sırası hash'e bağlı (Değişiklik 10)
         s = list(out[t])
         L = len(s)
         a = (L - L_MAX) // 2 if L > L_MAX else 0          # CNN'in gördüğü merkez pencere

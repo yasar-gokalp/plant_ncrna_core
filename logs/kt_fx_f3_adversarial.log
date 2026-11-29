@@ -1,0 +1,12 @@
+[cache] havuz /home/yasar/Desktop/plant_ncrna_core/cache/kt_pool.pkl dosyasından okundu (3679 lokus)
+[tasarım] v1
+{'λ': 0.0, 'S tek başına AUROC': 0.7098, 'Δ': 0.0229, 'alt': np.float64(0.0069), 'üst': np.float64(0.041), 'probe log_len': 0.673, 'probe gc': -0.047, 'probe bio': 0.635, 'probe intergenik': 0.677}
+{'λ': 0.3, 'S tek başına AUROC': 0.7149, 'Δ': 0.0266, 'alt': np.float64(0.0088), 'üst': np.float64(0.0478), 'probe log_len': 0.735, 'probe gc': 0.025, 'probe bio': 0.646, 'probe intergenik': 0.677}
+{'λ': 1.0, 'S tek başına AUROC': 0.7097, 'Δ': 0.033, 'alt': np.float64(0.0096), 'üst': np.float64(0.0597), 'probe log_len': 0.661, 'probe gc': 0.061, 'probe bio': 0.594, 'probe intergenik': 0.633}
+
+  λ  S tek başına AUROC      Δ    alt    üst  probe log_len  probe gc  probe bio  probe intergenik
+0.0              0.7098 0.0229 0.0069 0.0410          0.673    -0.047      0.635             0.677
+0.3              0.7149 0.0266 0.0088 0.0478          0.735     0.025      0.646             0.677
+1.0              0.7097 0.0330 0.0096 0.0597          0.661     0.061      0.594             0.633
+
+### FX-F3 Adversarial pilot (tanımlayıcı — geç/kal kararı yok): GEÇTİ — λ=0.0: Δ +0.023, probe log_len R² 0.673, GC R² -0.047, biyotip AUROC 0.635 | λ=0.3: Δ +0.027, probe log_len R² 0.735, GC R² 0.025, biyotip AUROC 0.646 | λ=1.0: Δ +0.033, probe log_len R² 0.661, GC R² 0.061, biyotip AUROC 0.594

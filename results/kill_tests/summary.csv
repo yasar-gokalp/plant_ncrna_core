@@ -35,3 +35,21 @@ C3 Kodlama benzerliği (özgün kriter),GEÇTİ,Dinük RF maks |ρ| tüm diziler
 [v2] B6 Yinelenen dizi,KALDI,1 çift (alt dizi neg-neg: 1),225c350,2026-11-27T20:19:17
 [v2] C4 Permütasyon null,GEÇTİ,"gözlenen 0.685 vs null 0.504±0.028 (%99 0.565, n=100), p=0.0099",225c350,2026-11-27T20:26:15
 IV Artımlı değer (dinükleotid),KALDI,A 0.845 0.857 0.855 | B 0.863 0.867 0.869 | Δ +0.018 +0.010 +0.014; en düşük alt GA -0.024,2efd129,2026-11-27T20:43:46
+FX-F2 Güç (pozitif kontrol),GEÇTİ,"f=0.2: Δ +0.028 [+0.009, +0.051] | f=0.4: Δ +0.058 [+0.027, +0.093] | f=0.6: Δ +0.088 [+0.046, +0.137]; en küçük yakalanan f = 0.2",fed90b7,2026-11-27T23:27:41
+FX-F1 Sinyal (CNN),KALDI,"Δ +0.037 [+0.017, +0.063] +0.013 [-0.008, +0.038] +0.000 [-0.019, +0.019]; 1/3 alt>0",fed90b7,2026-11-28T02:10:46
+FX-F1b Motif özgüllüğü,KALDI,"Δ(gerçek)−Δ(karıştırılmış) +0.025 [+0.007, +0.048] -0.006 [-0.025, +0.012] +0.007 [-0.004, +0.018]; 1/3 alt>0",fed90b7,2026-11-28T02:10:46
+FX-F3 Adversarial pilot (tanımlayıcı — geç/kal kararı yok),GEÇTİ,"λ=0.0: Δ +0.023, probe log_len R² 0.673, GC R² -0.047, biyotip AUROC 0.635 | λ=0.3: Δ +0.027, probe log_len R² 0.735, GC R² 0.025, biyotip AUROC 0.646 | λ=1.0: Δ +0.033, probe log_len R² 0.661, GC R² 0.061, biyotip AUROC 0.594",fed90b7,2026-11-28T03:52:01
+FX Karar,KALDI,"BÜYÜK İHTİMALLE OLMAZ — hat pozitiflerin %20'ine yerleştirilmiş bir motifi yakalayabiliyordu, gerçek veride karıştırıcılardan bağımsız sinyal görmedi. Daha seyrek (pozitiflerin %20'inden azında bulunan) motifleri bu veriyle göremeyiz.",fed90b7,2026-11-28T03:52:02
+FX-FM G0 Teknik (PlantRNA-FM (birincil)),KALDI,yüklenemedi: ModuleNotFoundError,fed90b7,2026-11-28T04:47:36
+FX-FM G0 Teknik (RNA-FM (ikincil)),KALDI,yüklenemedi: ModuleNotFoundError,fed90b7,2026-11-28T04:47:36
+FX-FM G0 Teknik (PlantRNA-FM (birincil)),KALDI,yüklenemedi: RuntimeError,fed90b7,2026-11-28T04:48:18
+FX-FM G0 Teknik (RNA-FM (ikincil)),KALDI,yüklenemedi: ModuleNotFoundError,fed90b7,2026-11-28T04:48:18
+FX-FM G0 Teknik (PlantRNA-FM (birincil)),KALDI,yüklenemedi: RuntimeError,fed90b7,2026-11-28T04:48:48
+FX-FM G0 Teknik (RNA-FM (ikincil)),KALDI,yüklenemedi: ModuleNotFoundError,fed90b7,2026-11-28T04:48:48
+FX-FM G0 Teknik (PlantRNA-FM (birincil)),GEÇTİ,"unk 0, sığıyor True; fark 0.0e+00; tahmini 0.26 sa (1329 pencere), bellek 1.0 GB; id/sonlu True",fed90b7,2026-11-28T04:51:54
+FX-FM G0 Teknik (RNA-FM (ikincil)),KALDI,yüklenemedi: HTTPError,fed90b7,2026-11-28T04:51:56
+FX-FM [PlantRNA-FM (birincil)] G1 Duyarlılık,GEÇTİ,"f=0.2: Δ +0.035 [+0.007, +0.067] | f=0.4: Δ +0.042 [+0.012, +0.076] | f=0.6: Δ +0.048 [+0.018, +0.083]; en küçük yakalanan f = 0.2",fed90b7,2026-11-28T05:50:14
+FX-FM [PlantRNA-FM (birincil)] G2 Sinyal,KALDI,"E0 Δ +0.032 [+0.005, +0.064] E1 Δ +0.027 [-0.001, +0.061] E2 Δ +0.017 [-0.009, +0.049]; 1/3 alt>0",fed90b7,2026-11-28T05:50:30
+FX-F2 Güç (pozitif kontrol),GEÇTİ,"f=0.2: Δ +0.032 [+0.011, +0.058] | f=0.4: Δ +0.058 [+0.027, +0.094] | f=0.6: Δ +0.090 [+0.049, +0.137]; en küçük yakalanan f = 0.2",fed90b7,2026-11-28T07:23:55
+[post-hoc] Motif artışı (PlantRNA-FM),GEÇTİ,"f=0.2: +0.003 [-0.003, +0.008] | f=0.4: +0.009 [+0.001, +0.018] | f=0.6: +0.016 [+0.003, +0.032]; görülen en küçük f = 0.4",fed90b7,2026-11-28T23:25:56
+[post-hoc] Motif artışı (CNN),GEÇTİ,"f=0.2: -0.005 [-0.024, +0.015] | f=0.4: +0.021 [-0.004, +0.048] | f=0.6: +0.053 [+0.020, +0.089]; görülen en küçük f = 0.6",fed90b7,2026-11-29T01:24:35

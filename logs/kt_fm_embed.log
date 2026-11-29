@@ -1,0 +1,7 @@
+[cache] havuz /home/yasar/Desktop/plant_ncrna_core/cache/kt_pool.pkl dosyasından okundu (3679 lokus)
+[tasarım] v1
+PlantRNA-FM (birincil): 907 dizi, önbellekte 812, kalan 95
+Some weights of EsmModel were not initialized from the model checkpoint at yangheng/PlantRNA-FM and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+  95/95  (1.9 dk, kalan ~0 dk)
+Tamam: /home/yasar/Desktop/plant_ncrna_core/cache/fm_plantrnafm.npz (1002 dizi)

@@ -1,0 +1,12 @@
+   neg AT3G04015.1  antisense  lncRNA      0.0   3:7248046-7248431(-)       AT3G20730(+,0bp); AT3G20740(-,378bp)
+   neg AT1G08823.1 intergenik   ncRNA    896.0 1:24712212-24712410(-)    AT1G66290(-,896bp); AT1G66280(-,2216bp)
+   neg AT2G19796.1 intergenik   ncRNA    678.0   2:8529916-8530187(-)    AT2G19800(-,678bp); AT2G19790(+,1231bp)
+   neg AT4G04223.1 intergenik   ncRNA    565.0   4:2036511-2037800(+)    AT4G04220(+,565bp); AT4G04210(+,4569bp)
+
+[B-eşleşme] SMD (poz − neg), 30 çekiliş:
+               ortalama  en kötü |SMD|  |SMD|>0.1 çekiliş
+length            0.300          0.432                 30
+gc                0.094          0.221                 13
+exon_count        0.072          0.175                  6
+isoform_count     0.240          0.303                 30
+log_length        0.498          0.608                 30

@@ -1,0 +1,24 @@
+=== 1. LEAKAGE KMER ===
+Encoding sequences...
+  repeats = [store.num_nodes or 0 for store in stores]
+=== 12-mer containment: test -> egitim ===
+  >= 0.3: pozitif 10/32 | negatif 1/64
+  >= 0.5: pozitif 8/32 | negatif 0/64
+  >= 0.7: pozitif 7/32 | negatif 0/64
+
+=== Sizan pozitifler (>= 0.5) ===
+  NR_143714.1    0.99 <- NR_143713.1    (egitim etiketi 1) | p=0.941 | TP
+  XR_969892.1    0.95 <- XR_969893.1    (egitim etiketi 1) | p=0.997 | TP
+  NR_141636.1    0.93 <- NR_141634.1    (egitim etiketi 1) | p=0.754 | TP
+  NR_140774.1    0.87 <- NR_140776.1    (egitim etiketi 1) | p=0.994 | TP
+  NR_139788.1    0.79 <- NR_139786.1    (egitim etiketi 1) | p=0.677 | TP
+  NR_141631.1    0.78 <- NR_141632.1    (egitim etiketi 1) | p=0.995 | TP
+  NR_143949.1    0.74 <- NR_143948.1    (egitim etiketi 1) | p=0.936 | TP
+  NR_141720.1    0.55 <- NR_141722.1    (egitim etiketi 1) | p=0.933 | TP
+
+Sizan pozitif TP: 8/8 | Temiz pozitif TP: 15/24
+Hipergeometrik tek-yonlu p = 0.047
+
+Tum test   n= 96 (32 poz) | AUROC 0.920 [%95 GA 0.861-0.967] | MCC 0.664 | Sens 23/32
+Sizintisiz n= 88 (24 poz) | AUROC 0.895 [%95 GA 0.822-0.954] | MCC 0.581 | Sens 15/24
+=== 2. RETRAIN PLANT GROUP CV ===

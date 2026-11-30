@@ -1,0 +1,9 @@
+[cache] havuz /home/yasar/Desktop/plant_ncrna_core/cache/kt_pool.pkl dosyasından okundu (3679 lokus)
+[tasarım] v1
+Çekirdek doğrulaması [v1] (Dinük RF E0): 0.769841269841 vs yayımlanan 0.769841269841
+v1, yalnız 4 eşleştirme kovaryatı (V2-1b'nin v1 karşılığı):
+topluluk  AUROC  GA alt  GA üst  0.5 içinde
+      E0  0.557   0.486   0.627        True
+      E1  0.554   0.483   0.623        True
+      E2  0.545   0.475   0.615        True
+Karşılaştırma: v1 Dinük RF topluluk AUROC 0.770 / 0.760 / 0.759; v2'de bu test 0.663–0.687 (kaldı)

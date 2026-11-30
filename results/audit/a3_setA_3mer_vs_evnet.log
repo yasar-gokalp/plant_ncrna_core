@@ -1,0 +1,7 @@
+UYARI [read_fasta]: plant_test.fa: 1 dizide ACGT dışı karakter (en yüksek oran %3); bu k-mer'ler sayılmaz, frekanslar geçerli k-mer'lere göre normalize edilir
+n=486 (162 poz), 456 gen grubu, fold'lar EVlncRNA-net OOF'undan
+          şema  AUROC EVlncRNA-net  EV GA alt  EV GA üst  AUROC 3-mer SVM      Δ  Δ GA alt  Δ GA üst
+sınıf-tabakalı              0.8485     0.8095     0.8833           0.7843 0.0642    0.0230    0.1053
+     gen grubu              0.8485     0.8089     0.8878           0.7843 0.0642    0.0262    0.1068
+
+Belgedeki iddia: EVlncRNA-net 0,849; Δ +0,064 [+0,026, +0,107]

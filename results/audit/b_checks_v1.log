@@ -1,0 +1,72 @@
+[cache] havuz /home/yasar/Desktop/plant_ncrna_core/cache/kt_pool.pkl dosyasından okundu (3679 lokus)
+[tasarım] v1
+===== TASARIM v1 | poz 84 | havuz 3679 =====
+
+[B-biyotip] GFF gen biyotipleri: {'protein_coding': 27628, 'lncRNA': 3481, 'tRNA': 689, 'miRNA': 325, 'ncRNA': 299, 'snoRNA': 287, 'snRNA': 82, 'nontranslating_CDS': 27, 'rRNA': 15}
+
+Pozitifler biyotip × bağlam:
+bağlam   antisense  intergenik  örtüşen  All
+biyotip                                     
+lncRNA          12           4        1   17
+ncRNA            4          62        1   67
+All             16          66        2   84
+
+Havuz biyotip × bağlam:
+bağlam   antisense  intergenik  intronik  örtüşen   All
+biyotip                                                
+lncRNA        1255        2053         2      147  3457
+ncRNA           92         123         0        7   222
+All           1347        2176         2      154  3679
+
+'bilinmiyor' bağlam: poz 0, havuz 0
+
+Pozitiflerde lncRNA-dışı şüphesi taşıyan açıklama: 0
+
+Pozitif açıklama örnekleri (ilk 15):
+         id       gen biyotip        ad                                                      açıklama     bağlam  uzaklık
+AT3G06125.3 AT3G06125   ncRNA AT3G06125  ncRNA [Source:NCBI gene (formerly Entrezgene)%3BAcc:5007986] intergenik    617.0
+AT2G45023.1 AT2G45023   ncRNA AT2G45023  ncRNA [Source:NCBI gene (formerly Entrezgene)%3BAcc:6240519] intergenik     18.0
+AT3G52072.4 AT3G52072  lncRNA AT3G52072  ncRNA [Source:NCBI gene (formerly Entrezgene)%3BAcc:5008080]    örtüşen      0.0
+AT5G43725.2 AT5G43725   ncRNA AT5G43725  ncRNA [Source:NCBI gene (formerly Entrezgene)%3BAcc:5008292]    örtüşen      0.0
+AT1G26208.3 AT1G26208  lncRNA AT1G26208  ncRNA [Source:NCBI gene (formerly Entrezgene)%3BAcc:5007723]  antisense      0.0
+AT2G45245.2 AT2G45245   ncRNA AT2G45245  ncRNA [Source:NCBI gene (formerly Entrezgene)%3BAcc:5007963] intergenik     40.0
+AT2G32315.1 AT2G32315  lncRNA AT2G32315  ncRNA [Source:NCBI gene (formerly Entrezgene)%3BAcc:6240531]  antisense      0.0
+AT3G54366.1 AT3G54366   ncRNA AT3G54366  ncRNA [Source:NCBI gene (formerly Entrezgene)%3BAcc:7922525] intergenik    143.0
+AT2G43375.1 AT2G43375   ncRNA AT2G43375  ncRNA [Source:NCBI gene (formerly Entrezgene)%3BAcc:6240712] intergenik    758.0
+AT1G16635.1 AT1G16635   ncRNA AT1G16635 ncRNA [Source:NCBI gene (formerly Entrezgene)%3BAcc:10723047] intergenik    157.0
+AT1G31935.1 AT1G31935   ncRNA AT1G31935  ncRNA [Source:NCBI gene (formerly Entrezgene)%3BAcc:6241487] intergenik     46.0
+AT3G27990.1 AT3G27990  lncRNA AT3G27990   ncRNA [Source:NCBI gene (formerly Entrezgene)%3BAcc:825531]  antisense      0.0
+AT4G15242.1 AT4G15242   ncRNA AT4G15242  ncRNA [Source:NCBI gene (formerly Entrezgene)%3BAcc:6240318]  antisense      0.0
+AT2G32795.1 AT2G32795   ncRNA AT2G32795  ncRNA [Source:NCBI gene (formerly Entrezgene)%3BAcc:5007922] intergenik   3041.0
+AT3G52748.1 AT3G52748   ncRNA AT3G52748  ncRNA [Source:NCBI gene (formerly Entrezgene)%3BAcc:5008083] intergenik     15.0
+
+[B-bağlam] Elle kontrol listesi:
+etiket          id     bağlam biyotip  uzaklık              koordinat                    en yakın 2 kodlayan gen
+   poz AT3G52072.4    örtüşen  lncRNA      0.0 3:19312293-19314586(-)         AT3G52070(+,0bp); AT3G52075(-,0bp)
+   poz AT1G11175.1 intergenik   ncRNA    119.0   1:3744858-3745655(+)     AT1G11180(+,119bp); AT1G11170(+,183bp)
+   poz AT2G32795.1 intergenik   ncRNA   3041.0 2:13909423-13910910(+)   AT2G32790(-,3041bp); AT2G32788(+,4313bp)
+   poz AT2G46192.1 intergenik   ncRNA    234.0 2:18973307-18974133(+)     AT2G46200(-,234bp); AT2G46190(+,503bp)
+   poz AT2G36307.1 intergenik   ncRNA   1427.0 2:15218040-15219415(-)   AT2G36305(+,1427bp); AT2G36300(-,3700bp)
+   poz AT4G06701.3 intergenik   ncRNA  14940.0   4:3939377-3940797(-) AT4G06688(+,14940bp); AT4G06676(+,37387bp)
+   poz AT2G32315.1  antisense  lncRNA      0.0 2:13726299-13726700(-)        AT2G32310(+,0bp); AT2G32320(+,81bp)
+   poz AT5G40316.1 intergenik   ncRNA     38.0 5:16119296-16120018(-)     AT5G40315(+,38bp); AT5G40320(+,1690bp)
+   poz AT3G29644.1 intergenik  lncRNA  17689.0 3:11498879-11501419(-) AT3G29645(-,17689bp); AT3G29639(-,18846bp)
+   poz AT1G15175.2  antisense  lncRNA      0.0   1:5222729-5224143(-)       AT1G15170(+,0bp); AT1G15180(+,151bp)
+   neg AT2G09040.1    örtüşen  lncRNA      0.0 2:16435909-16436561(+)       AT2G39355(+,0bp); AT2G39360(-,777bp)
+   neg AT1G04513.1    örtüşen  lncRNA      0.0   1:2089765-2090865(+)         AT1G06790(+,0bp); AT1G06800(-,0bp)
+   neg AT1G04887.1    örtüşen  lncRNA      0.0   1:3975947-3977255(-)         AT1G11770(+,0bp); AT1G11780(-,0bp)
+   neg AT1G09453.1    örtüşen  lncRNA      0.0 1:27967724-27968657(+)         AT1G74410(+,0bp); AT1G74420(-,0bp)
+   neg AT4G06265.1 intergenik  lncRNA   1104.0   4:8460579-8461333(+)   AT4G14746(-,1104bp); AT4G14740(-,6420bp)
+   neg AT1G05487.1 intergenik  lncRNA    423.0   1:6642987-6643519(+)    AT1G19230(+,423bp); AT1G19240(-,5724bp)
+   neg AT5G33439.1 intergenik   ncRNA  45627.0 5:12738898-12739212(-) AT5G33806(+,45627bp); AT5G33898(+,48387bp)
+   neg AT2G06465.1  antisense  lncRNA      0.0   2:6832216-6833704(+)       AT2G15690(-,0bp); AT2G15695(-,176bp)
+   neg AT1G08037.1  antisense  lncRNA      0.0 1:20588319-20589100(-)        AT1G55190(+,0bp); AT1G55200(-,29bp)
+   neg AT1G33615.1    örtüşen   ncRNA      0.0 1:12193047-12196153(-)         AT1G33612(+,0bp); AT1G33640(-,0bp)
+
+[B-eşleşme] SMD (poz − neg), 30 çekiliş:
+               ortalama  en kötü |SMD|  |SMD|>0.1 çekiliş
+length            0.079          0.147                 10
+gc               -0.052          0.134                  5
+exon_count        0.045          0.098                  0
+isoform_count     0.051          0.112                  1
+log_length        0.100          0.178                 14

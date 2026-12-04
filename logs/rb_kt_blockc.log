@@ -1,0 +1,107 @@
+===== c1_covariates =====
+[cache] havuz /home/claude/fresh/plant_ncrna_core/cache/kt_pool.pkl dosyasından okundu (3679 lokus)
+[tasarım] v1
+Çekirdek doğrulaması [v1] (Dinük RF E0): 0.769810267857 vs yayımlanan 0.769810267857
+
+Tek kovaryat AUROC (poz vs tüm negatifler):
+  krom                         0.518
+  iplik_n                      0.501
+  log_uzaklık                  0.658  <-- kısayol adayı (>=0.65)
+  yakın_kodlayan               0.703  <-- kısayol adayı (>=0.65)
+  loc_end0                     0.504
+  exon_count                   0.524
+  isoform_count                0.537
+  biyotip(lncRNA)              0.831  <-- kısayol adayı (>=0.65)
+
+Bağlam / biyotip dağılımı (poz | neg):
+label       neg  poz
+bağlam              
+antisense   165   16
+intergenik  121   66
+intronik      1    0
+örtüşen      32    2
+label    neg  poz
+biyotip          
+lncRNA   276   17
+ncRNA     43   67
+E0: kovaryat-yalnız AUROC 0.838 [0.775, 0.892]
+E1: kovaryat-yalnız AUROC 0.849 [0.790, 0.901]
+E2: kovaryat-yalnız AUROC 0.847 [0.790, 0.899]
+
+### C1 Geniş kovaryat: KALDI — AUROC 0.838 0.849 0.847; GA'lar 0.5 içermiyor; kısayol adayı: log_uzaklık, yakın_kodlayan, biyotip(lncRNA)
+===== c2_genomic_context =====
+[cache] havuz /home/claude/fresh/plant_ncrna_core/cache/kt_pool.pkl dosyasından okundu (3679 lokus)
+[tasarım] v1
+Çekirdek doğrulaması [v1] (Dinük RF E0): 0.769810267857 vs yayımlanan 0.769810267857
+Bağlam dağılımı:
+label       neg  poz  poz %  neg %
+bağlam                            
+antisense   165   16   19.0   51.7
+intergenik  121   66   78.6   37.9
+intronik      1    0    0.0    0.3
+örtüşen      32    2    2.4   10.0
+Ki-kare p = 1.27e-09 | intergenik vs diğer: OR 6.00, Fisher p = 2.09e-11
+
+    Model  tam AUROC (ort)  intergenik AUROC  düşüş (ort)  en düşük alt GA n poz/neg (intergenik, son top.)
+ Dinük RF            0.763 0.713 0.718 0.713        0.049            0.624                           66/135
+ 3-mer RF            0.757 0.716 0.712 0.711        0.044            0.620                           66/135
+3-mer SVM            0.790 0.748 0.742 0.758        0.041            0.660                           66/135
+
+### C2 Genomik bağlam: GEÇTİ — intergenik poz %79 vs neg %38 (Fisher p=2.1e-11); Dinük RF intergenik AUROC 0.713 0.718 0.713, düşüş +0.049, alt GA 0.624
+===== c3_coding_similarity =====
+[cache] havuz /home/claude/fresh/plant_ncrna_core/cache/kt_pool.pkl dosyasından okundu (3679 lokus)
+[tasarım] v1
+Çekirdek doğrulaması [v1] (Dinük RF E0): 0.769810267857 vs yayımlanan 0.769810267857
+              orf  fickett
+label                     
+neg medyan  153.0   0.5055
+poz medyan  150.0   0.4513
+
+    Model       ρ ORF (tüm)   ρ Fickett (tüm)  maks |ρ| tüm  maks |ρ| sınıf içi  tam AUROC  ORF-eşl.  düşüş ORF  Fickett-eşl.  düşüş Fickett
+ Dinük RF -0.05 -0.03 -0.05 -0.18 -0.20 -0.16         0.196               0.305      0.763     0.797     -0.034         0.746          0.017
+ 3-mer RF -0.06 -0.03 -0.05 -0.16 -0.20 -0.17         0.201               0.254      0.757     0.790     -0.033         0.754          0.003
+3-mer SVM -0.01 -0.01 -0.01 -0.21 -0.22 -0.19         0.215               0.316      0.790     0.817     -0.026         0.771          0.019
+Ham değerler (Dinük RF): maks sınıf içi |ρ| = 0.305440 | maks tüm |ρ| = 0.195733
+
+### C3 Kodlama benzerliği (özgün kriter): GEÇTİ — Dinük RF maks |ρ| tüm diziler 0.20 (ORF -0.05 -0.03 -0.05; Fickett -0.18 -0.20 -0.16); ORF-eşleşmiş düşüş -0.034
+
+### C3 Kodlama benzerliği (değişiklik 2, geçerli): KALDI — Dinük RF maks sınıf içi |ρ| 0.3054 (ham); düşüş ORF -0.034, Fickett +0.017
+===== c5_crop_test =====
+[cache] havuz /home/claude/fresh/plant_ncrna_core/cache/kt_pool.pkl dosyasından okundu (3679 lokus)
+[tasarım] v1
+Çekirdek doğrulaması [v1] (Dinük RF E0): 0.769810267857 vs yayımlanan 0.769810267857
+Dinük RF: tam 0.763 | (a) 0.682 | (b) 0.689
+3-mer RF: tam 0.757 | (a) 0.680 | (b) 0.697
+3-mer SVM: tam 0.790 | (a) 0.696 | (b) 0.698
+
+    Model   tam  (a) yalnız test kırpık  düşüş (a)  (b) eğitim+test kırpık  düşüş (b)
+ Dinük RF 0.763                   0.682      0.081                   0.689      0.075
+ 3-mer RF 0.757                   0.680      0.077                   0.697      0.060
+3-mer SVM 0.790                   0.696      0.094                   0.698      0.092
+
+### C5 Kırpma testi: GEÇTİ — Dinük RF 0.763 -> (a) 0.682 [düşüş +0.081], (b) 0.689 [düşüş +0.075]
+===== c4_permutation_null =====
+[cache] havuz /home/claude/fresh/plant_ncrna_core/cache/kt_pool.pkl dosyasından okundu (3679 lokus)
+[tasarım] v1
+Çekirdek doğrulaması [v1] (Dinük RF E0): 0.769810267857 vs yayımlanan 0.769810267857
+  10/100 permütasyon | null ort 0.491
+  20/100 permütasyon | null ort 0.482
+  30/100 permütasyon | null ort 0.491
+  40/100 permütasyon | null ort 0.496
+  50/100 permütasyon | null ort 0.501
+  60/100 permütasyon | null ort 0.503
+  70/100 permütasyon | null ort 0.502
+  80/100 permütasyon | null ort 0.499
+  90/100 permütasyon | null ort 0.501
+  100/100 permütasyon | null ort 0.499
+
+Gözlenen 0.770 | null ort 0.499 ± 0.041 | %99 0.576 | maks 0.578 | p = 0.0099
+
+### C4 Permütasyon null: GEÇTİ — gözlenen 0.770 vs null 0.499±0.041 (%99 0.576, n=100), p=0.0099
+
+C1 Geniş kovaryat,KALDI,"AUROC 0.838 0.849 0.847; GA'lar 0.5 içermiyor; kısayol adayı: log_uzaklık, yakın_kodlayan, biyotip(lncRNA)",fed90b7,2026-12-04T14:31:21
+C2 Genomik bağlam,GEÇTİ,"intergenik poz %79 vs neg %38 (Fisher p=2.1e-11); Dinük RF intergenik AUROC 0.713 0.718 0.713, düşüş +0.049, alt GA 0.624",fed90b7,2026-12-04T14:32:43
+C3 Kodlama benzerliği (özgün kriter),GEÇTİ,Dinük RF maks |ρ| tüm diziler 0.20 (ORF -0.05 -0.03 -0.05; Fickett -0.18 -0.20 -0.16); ORF-eşleşmiş düşüş -0.034,fed90b7,2026-12-04T14:32:51
+"C3 Kodlama benzerliği (değişiklik 2, geçerli)",KALDI,"Dinük RF maks sınıf içi |ρ| 0.3054 (ham); düşüş ORF -0.034, Fickett +0.017",fed90b7,2026-12-04T14:32:51
+C5 Kırpma testi,GEÇTİ,"Dinük RF 0.763 -> (a) 0.682 [düşüş +0.081], (b) 0.689 [düşüş +0.075]",fed90b7,2026-12-04T14:34:21
+C4 Permütasyon null,GEÇTİ,"gözlenen 0.770 vs null 0.499±0.041 (%99 0.576, n=100), p=0.0099",fed90b7,2026-12-04T14:44:18

@@ -1,0 +1,17 @@
+# Apptainer/Singularity imajı (internet olan bir makinede ya da TRUBA login düğümünde derlenir):
+#   apptainer build pnc.sif envs/plant_ncrna_core.def      (repo kökünden)
+# Kullanım:  PY="apptainer exec pnc.sif python" sbatch slurm/kill_tests.sbatch
+Bootstrap: docker
+From: python:3.12-slim
+
+%files
+    requirements.lock /opt/pnc/requirements.lock
+    envs/requirements-validation.txt /opt/pnc/requirements-validation.txt
+
+%post
+    apt-get update && apt-get install -y --no-install-recommends ncbi-blast+ git && rm -rf /var/lib/apt/lists/*
+    pip install --no-cache-dir -r /opt/pnc/requirements.lock --extra-index-url https://download.pytorch.org/whl/cpu
+    pip install --no-cache-dir -r /opt/pnc/requirements-validation.txt
+
+%environment
+    export PNC_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONHASHSEED=0 MPLBACKEND=Agg

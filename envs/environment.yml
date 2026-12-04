@@ -1,0 +1,15 @@
+# Conda ortamı (TRUBA ve diğer kümeler için). Login düğümünde, internet varken bir kez kurulur:
+#   conda env create -p $HOME/envs/pnc -f envs/environment.yml
+# Python sürümü ve pip paketleri requirements.lock ile birebir aynıdır (Python 3.12).
+name: pnc
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.12
+  - pip
+  - blast            # yalnız kill test B2 (blastn)
+  - pip:
+      - --extra-index-url https://download.pytorch.org/whl/cpu
+      - -r ../requirements.lock
+      - -r requirements-validation.txt

@@ -126,6 +126,11 @@ def record(test, passed, detail):
     try:
         commit = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, text=True,
                                          stderr=subprocess.DEVNULL).strip()
+        # Commitlenmemiş .py değişikliği varsa sonuç o commit'e ait değildir (denetim bulgusu H4): işaretle.
+        dirty = subprocess.run(["git", "diff", "--quiet", "HEAD", "--", "*.py"], cwd=ROOT,
+                               stderr=subprocess.DEVNULL).returncode != 0
+        if dirty:
+            commit += "-dirty"
     except Exception:
         commit = "?"
     test = test if DESIGN == "v1" else f"[v2] {test}"

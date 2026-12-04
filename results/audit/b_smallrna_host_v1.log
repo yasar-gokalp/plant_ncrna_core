@@ -1,0 +1,21 @@
+[cache] havuz /home/yasar/Desktop/plant_ncrna_core/cache/kt_pool.pkl dosyasından okundu (3679 lokus)
+[tasarım] v1
+===== TASARIM v1 | poz 84 | topluluk negatifleri 319 =====
+küçük RNA ekzon örtüşmesi (var): poz 6/84 (%7.1) | neg 6/319 (%1.9) | Fisher p=0.0218
+küçük RNA ekzon örtüşmesi (aynı iplik): poz 6/84 (%7.1) | neg 5/319 (%1.6) | Fisher p=0.0131
+  poz biyotip sayımı: {'snoRNA': 16, 'miRNA': 1}
+  neg biyotip sayımı: {'snoRNA': 6, 'miRNA': 3}
+
+Küçük RNA taşıyan pozitifler:
+         id                                                                                                     küçük RNA
+AT2G43375.1                                                                   AT2G09460:snoRNA:aynı;AT2G09465:snoRNA:aynı
+AT1G16635.1                                                                                         AT1G05247:snoRNA:aynı
+AT5G15022.1                       AT5G02295:snoRNA:aynı;AT5G02305:snoRNA:aynı;AT5G02315:snoRNA:aynı;AT5G02325:snoRNA:aynı
+AT4G13495.1                                                                                          AT4G13494:miRNA:aynı
+AT2G46192.1 AT2G09680:snoRNA:aynı;AT2G09685:snoRNA:aynı;AT2G09690:snoRNA:aynı;AT2G09695:snoRNA:aynı;AT2G09700:snoRNA:aynı
+AT1G18745.1                       AT1G05417:snoRNA:aynı;AT1G05423:snoRNA:aynı;AT1G05427:snoRNA:aynı;AT1G05433:snoRNA:aynı
+
+Dinük RF topluluk AUROC: tam vs küçük RNA taşıyıcıları (poz+neg) çıkarılmış
+  E0: tam 0.770 | temiz 0.773 [0.708, 0.828] (çıkarılan 12 satır)
+  E1: tam 0.760 | temiz 0.761 [0.697, 0.818] (çıkarılan 13 satır)
+  E2: tam 0.759 | temiz 0.760 [0.693, 0.819] (çıkarılan 11 satır)

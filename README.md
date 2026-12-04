@@ -55,6 +55,9 @@ The protocol was committed before any test was run. Every result, including fail
 | `cross_species_kmer.py`, `score_fasta_kmer.py`, `fetch_refseq_lnc.sh` | Cross-species scoring and RefSeq query sets (finding 3) |
 | `run_matching_stability.py`, `run_matching_ensemble.py` | Matched-negative draws and ensembles; `--design v1` (4 covariates) or `v2` (context×biotype strata) |
 | `kill_tests/` | Pre-registered kill-test suite — see [`kill_tests/README.md`](kill_tests/README.md) |
+| `kill_tests/validation/` | Validation of the audit itself: planted-flaw simulations (`v_planted.py`, `v_context.py`), comparison with coding-potential tools (`v_consensus.py`, `v_pfam.py`) |
+| `tests/` | Unit tests (`test_homology.py`: fast homology grouping equals the reference implementation) |
+| `slurm/`, `envs/`, [`TRUBA.md`](TRUBA.md) | HPC/SLURM job scripts, conda/Apptainer environments, cluster guide |
 | `docs/` | Protocol, claim ledger, defence notes |
 | `results/` | Reference outputs — see [`results/README.md`](results/README.md) |
 | `logs/` | Logs of every kill-test and re-baselining run |
@@ -184,6 +187,18 @@ otherwise. See [`kill_tests/README.md`](kill_tests/README.md).
 - No independent external validation yet (protocol block F).
 
 ## Changes
+**v0.4.0** (4 Dec 2026) — HPC/TRUBA readiness and determinism.
+- `utils.homology_groups`: sparse-matrix implementation, identical groups to the original (kept as
+  `_homology_groups_reference`, checked by `tests/test_homology.py`); all Araport11 transcripts (52k) in ~1 min, ~3.5 GB.
+- Matching now uses `np.argsort(..., kind="stable")`: with tied distances the default sort picked different negatives on
+  different CPUs (41/100 seeds affected). Re-baselined stability, v1/v2 ensembles, kill tests and validation: ensemble AUROC
+  changed by ≤0.004; one verdict flipped at its threshold (C3 amendment 2: max |ρ| 0.2999 → 0.3054 vs 0.30, PASS → FAIL).
+  Rows from this run are stamped `fed90b7+v0.4.0(commitlenmemiş)`; `record()` now appends `-dirty` when tracked .py files
+  differ from HEAD. FX rows were not re-run.
+- Stability draws and ensembles run in parallel (`PNC_N_JOBS` / `SLURM_CPUS_PER_TASK`); verified byte-identical to serial.
+- `slurm/`, `envs/` (conda + Apptainer), [`TRUBA.md`](TRUBA.md); network steps stop with a clear error when `PNC_OFFLINE=1`.
+- `kill_tests/validation/`: planted-flaw validation of the audit, context-shortcut simulation, coding-potential comparison.
+
 **v0.3.2** (27 Nov 2026) — EVlncRNA-net audit scripts and evidence added (`evlncrnanet_audit/`); finding 1 restated
 with the leak-free AUROC (drop not demonstrable; sensitivity/MCC drop); finding 3 restated (GC tracks the error
 within species, not the sole cause).

@@ -16,6 +16,7 @@ from collections import Counter
 import pandas as pd
 
 from utils import SET_A_DIR as EVLNCRNA_DIR
+from utils import require_network
 OUT_CSV = "data/raw/set_A_groups.csv"
 K = 12
 KMER_OVERLAP_THRESHOLD = 0.5
@@ -44,6 +45,7 @@ def kmers_set(seq, k=K):
 
 def fetch_ncbi_gene_and_species(accs, batch_size=40):
     """Fetch GeneID/locus/gene and organism from NCBI GenBank (same logic as full_locus_check.py)."""
+    require_network("fetch_ncbi_gene_and_species (NCBI/Ensembl REST)")
     gene_map = {}
     species_map = {}
     unique_accs = list(dict.fromkeys(accs))
@@ -109,6 +111,7 @@ def infer_neg_gene_and_species(tid, ens_species_cache):
 
 def fetch_ensembl_plants_species(gene_ids):
     """Best-effort lookup of species for ENSRNA* IDs via Ensembl Plants REST API."""
+    require_network("fetch_ensembl_plants_species (NCBI/Ensembl REST)")
     species_map = {}
     for gid in sorted(set(gene_ids)):
         url = f"https://rest.ensembl.org/lookup/id/{gid}?content-type=application/json"

@@ -1,0 +1,4 @@
+# kill_tests/validation/ betiklerinin requirements.lock dışındaki ek bağımlılıkları
+tabulate==0.9.0      # pandas.to_markdown (özet tabloları)
+catboost==1.2.8      # PlantLncBoost modeli (v_consensus.py)
+pyhmmer==0.11.1      # Pfam taraması (v_pfam.py)

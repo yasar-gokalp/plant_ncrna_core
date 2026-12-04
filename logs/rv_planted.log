@@ -1,0 +1,19 @@
+[cache] havuz /home/claude/fresh/plant_ncrna_core/cache/kt_pool.pkl dosyasından okundu (3679 lokus)
+[tasarım] v1
+havuz 3551 lokus | izoform havuzu 112 gen
+[Parallel(n_jobs=2)]: Using backend LokyBackend with 2 concurrent workers.
+[Parallel(n_jobs=2)]: Done  14 tasks      | elapsed:  1.7min
+[Parallel(n_jobs=2)]: Done  68 tasks      | elapsed:  8.9min
+[Parallel(n_jobs=2)]: Done 158 tasks      | elapsed: 11.6min
+[Parallel(n_jobs=2)]: Done 240 out of 240 | elapsed: 12.7min finished
+              scenario               arm  n  dinuc_auc_median  signal_rate  cov_auc_median  shortcut_flag_rate  uni_flag_rate  B1_cross_pairs_median  C4_n C4_pass_rate
+               S0 null Tool 1 eşleştirme 30             0.499        0.100           0.495               0.000          0.000                    0.0  10.0          0.0
+  S1 kovaryat kısayolu      naif negatif 30             0.756        1.000           0.892               1.000          1.000                    0.0   NaN          NaN
+  S1 kovaryat kısayolu Tool 1 eşleştirme 30             0.500        0.000           0.538               0.067          0.000                    0.0   NaN          NaN
+  S2 izoform sızıntısı        naif KFold 30             0.784        1.000           0.664               0.900          0.067                  105.5   NaN          NaN
+  S2 izoform sızıntısı    Tool 1 grup CV 30             0.486        0.233           0.451               0.267          0.067                    0.0   NaN          NaN
+S3 gerçek sinyal b=0.5 Tool 1 eşleştirme 30             0.545        0.333           0.504               0.000          0.000                    0.0  10.0          0.3
+S3 gerçek sinyal b=1.0 Tool 1 eşleştirme 30             0.673        0.967           0.511               0.000          0.000                    0.0  10.0          0.9
+S3 gerçek sinyal b=1.5 Tool 1 eşleştirme 30             0.811        1.000           0.493               0.000          0.000                    0.0  10.0          1.0
+
+süre: 12.7 dk

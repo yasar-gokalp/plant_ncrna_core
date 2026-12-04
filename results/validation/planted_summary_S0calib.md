@@ -1,0 +1,3 @@
+| scenario   | arm               |   n |   dinuc_auc_median |   signal_rate |   cov_auc_median |   shortcut_flag_rate |   uni_flag_rate |   B1_cross_pairs_median |   C4_n |   C4_pass_rate |
+|:-----------|:------------------|----:|-------------------:|--------------:|-----------------:|---------------------:|----------------:|------------------------:|-------:|---------------:|
+| S0 null    | Tool 1 eşleştirme |  40 |              0.494 |           0.1 |            0.497 |                 0.05 |               0 |                       0 |     40 |              0 |

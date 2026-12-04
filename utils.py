@@ -9,6 +9,24 @@ SET_A_DIR = os.environ.get("SET_A_DIR", os.path.join(EXTERNAL_DIR, "evlncrna_net
 REFSEQ_DIR = os.environ.get("REFSEQ_DIR", os.path.join(EXTERNAL_DIR, "refseq"))
 
 
+def n_jobs(default=1):
+    """Paralel iş sayısı: PNC_N_JOBS, yoksa SLURM_CPUS_PER_TASK, yoksa `default`.
+    Sonuçlar iş sayısından bağımsızdır: her çekiliş/topluluk kendi tohumunu taşır."""
+    for var in ("PNC_N_JOBS", "SLURM_CPUS_PER_TASK"):
+        v = os.environ.get(var)
+        if v and v.isdigit() and int(v) > 0:
+            return int(v)
+    return default
+
+
+def require_network(step):
+    """Ağ isteyen veri hazırlık adımları için. TRUBA'da hesaplama düğümlerinde internet yoktur:
+    PNC_OFFLINE=1 iken bu adımlar net bir hatayla durur (girişte/login düğümünde çalıştırılmalı)."""
+    if os.environ.get("PNC_OFFLINE") == "1":
+        raise SystemExit(f"[çevrimdışı] '{step}' ağ erişimi istiyor. Bu adımı login düğümünde (PNC_OFFLINE "
+                         f"olmadan) çalıştırın; çıktıları hesaplama işleri hazır veriden okur. Bkz. TRUBA.md")
+
+
 def clean_id(raw_id):
     """Normalize transcript/gene identifiers from FASTA headers, GFF3, or CSV tables."""
     return str(raw_id).split()[0].replace('transcript:', '').replace('gene:', '').strip()
@@ -47,9 +65,80 @@ def load_fasta(fasta_path):
     return tx_seqs
 
 
-def homology_groups(seqs, k=12, t=0.5):
-    """Dizileri, iki yönlü 12-mer containment >= t olanları birleştirerek (Union-Find) gruplar.
-    Öldürme testi B1: farklı lokuslardaki homolog diziler CV'de ayrı fold'lara düşmemeli."""
+_NT_CODE = np.full(256, -1, dtype=np.int64)
+for _c, _v in zip(b"ACGT", range(4)):
+    _NT_CODE[_c] = _v
+
+
+def _kmer_codes(s, k):
+    """Dizideki farklı k-mer'leri döndürür: ACGT'den oluşanlar 2 bitlik tamsayı kodu (np.int64), içinde başka
+    harf (N, IUPAC) geçenler ayrı bir dize kümesi olarak. Referans uygulamadaki k-mer kümesiyle birebir aynıdır."""
+    if len(s) < k:
+        return np.empty(0, np.int64), set()
+    a = _NT_CODE[np.frombuffer(s.encode("ascii", "replace"), dtype=np.uint8)]
+    bad = a < 0
+    a = np.where(bad, 0, a)
+    w = np.lib.stride_tricks.sliding_window_view(a, k)
+    codes = (w << (2 * np.arange(k - 1, -1, -1, dtype=np.int64))).sum(axis=1)
+    if bad.any():
+        badwin = np.lib.stride_tricks.sliding_window_view(bad, k).any(axis=1)
+        other = {s[i:i + k] for i in np.where(badwin)[0]}
+        codes = codes[~badwin]
+    else:
+        other = set()
+    return np.unique(codes), other
+
+
+def homology_groups(seqs, k=12, t=0.5, block=None):
+    """Dizileri, iki yönlü 12-mer containment >= t olanları birleştirerek gruplar
+    (paylaşılan farklı k-mer / iki dizinin küçük k-mer kümesi >= t; bağlı bileşenler).
+    Öldürme testi B1: farklı lokuslardaki homolog diziler CV'de ayrı fold'lara düşmemeli.
+
+    Ölçeklenebilir uygulama: k-mer'ler 2 bitlik kodlarla seyrek bir dizi x k-mer matrisine yazılır, paylaşılan
+    k-mer sayıları satır blokları halinde seyrek matris çarpımıyla bulunur. Sonuç (gruplar ve etiket sırası)
+    _homology_groups_reference ile birebir aynıdır; tests/test_homology.py bunu sınar."""
+    from scipy.sparse import csr_matrix
+    from scipy.sparse.csgraph import connected_components
+
+    n = len(seqs)
+    if n == 0:
+        return np.empty(0, int)
+    codes, others = zip(*(_kmer_codes(str(s).upper(), k) for s in seqs))
+    extra = {}
+    for o in others:
+        for m in o:
+            extra.setdefault(m, len(extra))
+    base = 4 ** k
+    cols = [np.concatenate([c, np.fromiter((base + extra[m] for m in o), np.int64, len(o))]) if o else c
+            for c, o in zip(codes, others)]
+    size = np.array([len(c) for c in cols])
+    indptr = np.concatenate([[0], np.cumsum(size)])
+    M = csr_matrix((np.ones(indptr[-1], np.int32), np.concatenate(cols) if n else [], indptr),
+                   shape=(n, base + len(extra)))
+    MT = M.T.tocsr()
+    denom = np.maximum(size, 1)
+    if block is None:
+        block = int(os.environ.get("PNC_HOMOLOGY_BLOCK", 1000))
+    rows, colz = [], []
+    for b0 in range(0, n, block):
+        S = (M[b0:b0 + block] @ MT).tocoo()      # paylaşılan k-mer sayıları
+        i = S.row + b0
+        j = S.col
+        keep = j > i
+        i, j, sh = i[keep], j[keep], S.data[keep]
+        ok = np.maximum(sh / denom[i], sh / denom[j]) >= t
+        rows.append(i[ok])
+        colz.append(j[ok])
+    r = np.concatenate(rows) if rows else np.empty(0, int)
+    c = np.concatenate(colz) if colz else np.empty(0, int)
+    G = csr_matrix((np.ones(len(r), np.int8), (r, c)), shape=(n, n))
+    _, comp = connected_components(G, directed=False)
+    lab = {}
+    return np.array([lab.setdefault(x, len(lab)) for x in comp])
+
+
+def _homology_groups_reference(seqs, k=12, t=0.5):
+    """Özgün (yavaş, O(n^2)'ye yakın) uygulama; yalnız doğrulama testleri için tutulur."""
     n = len(seqs)
     ks = [{s[i:i + k] for i in range(len(s) - k + 1)} for s in seqs]
     idx = defaultdict(list)

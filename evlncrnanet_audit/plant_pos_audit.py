@@ -1,3 +1,6 @@
+import os as _os
+if _os.environ.get("PNC_OFFLINE") == "1":
+    raise SystemExit("[çevrimdışı] Bu denetim betiği NCBI'ya bağlanır; login düğümünde çalıştırın (bkz. TRUBA.md).")
 import urllib.request
 import xml.etree.ElementTree as ET
 import numpy as np

@@ -1,0 +1,204 @@
+===== [v2] v2_criteria =====
+[cache] havuz /home/claude/fresh/plant_ncrna_core/cache/kt_pool.pkl dosyasından okundu (3679 lokus)
+[tasarım] v2
+Çekirdek doğrulaması [v2] (Dinük RF E0): 0.684494195688 vs yayımlanan 0.684494195688
+V2-1 denge (30 çekiliş): katman eşleşmesi min 1.000 | kovaryat p min: length=0.00 gc=0.20 exon_count=0.66 isoform_count=0.01
+
+### [v2] V2-1 Denge: GEÇTİ — katman eşleşmesi min 1.000; kovaryat p min length 0.00, gc 0.20, exon_count 0.66, isoform_count 0.01
+V2-1b 4-kovaryat modeli AUROC: 0.678 [0.609, 0.743] | 0.688 [0.624, 0.749] | 0.662 [0.591, 0.728]
+
+### [v2] V2-1b Kovaryat kısayolu: KALDI — 4 kovaryat RF AUROC 0.678 [0.609, 0.743] | 0.688 [0.624, 0.749] | 0.662 [0.591, 0.728]
+V2-3 Dinük RF AUROC: 0.683 [0.609, 0.753] 0.677 [0.603, 0.749] 0.688 [0.615, 0.756]
+
+### [v2] V2-3 Sinyal: GEÇTİ — Dinük RF AUROC 0.683 0.677 0.688; en düşük alt GA 0.603
+V2-4 konum domates: -4.13 -2.31 -2.76 | biber: -4.03 -2.18 -2.56
+
+### [v2] V2-4 Kalibrasyon: KALDI — domates -4.13 -2.31 -2.76; biber -4.03 -2.18 -2.56
+===== [v2] c1_covariates =====
+[cache] havuz /home/claude/fresh/plant_ncrna_core/cache/kt_pool.pkl dosyasından okundu (3679 lokus)
+[tasarım] v2
+Çekirdek doğrulaması [v2] (Dinük RF E0): 0.684494195688 vs yayımlanan 0.684494195688
+
+Tek kovaryat AUROC (poz vs tüm negatifler):
+  krom                         0.507
+  iplik_n                      0.501
+  log_uzaklık                  0.549
+  yakın_kodlayan               0.594
+  loc_end0                     0.500
+  exon_count                   0.513
+  isoform_count                0.539
+  biyotip(lncRNA)              0.595
+
+Bağlam / biyotip dağılımı (poz | neg):
+label       neg  poz
+bağlam              
+antisense    75   16
+intergenik  126   66
+örtüşen      10    2
+label    neg  poz
+biyotip          
+lncRNA    83   17
+ncRNA    128   67
+E0: kovaryat-yalnız AUROC 0.539 [0.465, 0.614]
+E1: kovaryat-yalnız AUROC 0.510 [0.432, 0.588]
+E2: kovaryat-yalnız AUROC 0.488 [0.410, 0.565]
+
+### [v2] C1 Geniş kovaryat: GEÇTİ — AUROC 0.539 0.51 0.488; GA'lar 0.5 içeriyor; kısayol adayı: yok
+===== [v2] c1b_biotype_strata =====
+[cache] havuz /home/claude/fresh/plant_ncrna_core/cache/kt_pool.pkl dosyasından okundu (3679 lokus)
+[tasarım] v2
+Çekirdek doğrulaması [v2] (Dinük RF E0): 0.684494195688 vs yayımlanan 0.684494195688
+
+    Model             katman n poz/neg (E0)    AUROC (3 top.)  en düşük alt GA
+ Dinük RF      biyotip=ncRNA         67/317 0.692 0.679 0.687            0.595
+ Dinük RF     biyotip=lncRNA          17/83 0.648 0.683 0.703            0.487
+ Dinük RF intergenik ∩ ncRNA         62/297 0.679 0.663 0.673            0.574
+ 3-mer RF      biyotip=ncRNA         67/317 0.695 0.697 0.711            0.607
+ 3-mer RF     biyotip=lncRNA          17/83 0.627 0.627 0.663            0.474
+ 3-mer RF intergenik ∩ ncRNA         62/297 0.684 0.682 0.697            0.593
+3-mer SVM      biyotip=ncRNA         67/317 0.722 0.713 0.744            0.631
+3-mer SVM     biyotip=lncRNA          17/83 0.648 0.663 0.693            0.498
+3-mer SVM intergenik ∩ ncRNA         62/297 0.708 0.696 0.729            0.609
+
+Negatif HAVUZ (3679 lokus) bağlam × biyotip:
+biyotip     lncRNA  ncRNA
+bağlam                   
+antisense     1255     92
+intergenik    2053    123
+intronik         2      0
+örtüşen        147      7
+
+Pozitifler bağlam × biyotip:
+biyotip     lncRNA  ncRNA
+bağlam                   
+antisense       12      4
+intergenik       4     62
+örtüşen          1      1
+
+### [v2] C1b Biyotip katmanları: KALDI — biyotip=ncRNA: 0.692 0.679 0.687 (alt GA 0.595, n 67/317); biyotip=lncRNA: 0.648 0.683 0.703 (alt GA 0.487, n 17/83); intergenik ∩ ncRNA: 0.679 0.663 0.673 (alt GA 0.574, n 62/297)
+===== [v2] c2_genomic_context =====
+[cache] havuz /home/claude/fresh/plant_ncrna_core/cache/kt_pool.pkl dosyasından okundu (3679 lokus)
+[tasarım] v2
+Çekirdek doğrulaması [v2] (Dinük RF E0): 0.684494195688 vs yayımlanan 0.684494195688
+Bağlam dağılımı:
+label       neg  poz  poz %  neg %
+bağlam                            
+antisense    75   16   19.0   35.5
+intergenik  126   66   78.6   59.7
+örtüşen      10    2    2.4    4.7
+Ki-kare p = 0.00907 | intergenik vs diğer: OR 2.47, Fisher p = 0.00276
+
+    Model  tam AUROC (ort)  intergenik AUROC  düşüş (ort)  en düşük alt GA n poz/neg (intergenik, son top.)
+ Dinük RF            0.683 0.681 0.666 0.679        0.007            0.580                           66/301
+ 3-mer RF            0.691 0.689 0.685 0.702       -0.001            0.598                           66/301
+3-mer SVM            0.715 0.703 0.693 0.727        0.008            0.608                           66/301
+
+### [v2] C2 Genomik bağlam: GEÇTİ — intergenik poz %79 vs neg %60 (Fisher p=0.0028); Dinük RF intergenik AUROC 0.681 0.666 0.679, düşüş +0.007, alt GA 0.580
+===== [v2] c3_coding_similarity =====
+[cache] havuz /home/claude/fresh/plant_ncrna_core/cache/kt_pool.pkl dosyasından okundu (3679 lokus)
+[tasarım] v2
+Çekirdek doğrulaması [v2] (Dinük RF E0): 0.684494195688 vs yayımlanan 0.684494195688
+              orf  fickett
+label                     
+neg medyan  147.0   0.5262
+poz medyan  150.0   0.4513
+
+    Model       ρ ORF (tüm)   ρ Fickett (tüm)  maks |ρ| tüm  maks |ρ| sınıf içi  tam AUROC  ORF-eşl.  düşüş ORF  Fickett-eşl.  düşüş Fickett
+ Dinük RF +0.10 +0.06 +0.09 -0.33 -0.31 -0.28         0.329               0.339      0.683     0.714     -0.032         0.681          0.001
+ 3-mer RF +0.18 +0.18 +0.20 -0.39 -0.37 -0.33         0.390               0.350      0.691     0.719     -0.028         0.676          0.015
+3-mer SVM +0.14 +0.15 +0.15 -0.41 -0.39 -0.36         0.411               0.377      0.715     0.746     -0.031         0.687          0.028
+Ham değerler (Dinük RF): maks sınıf içi |ρ| = 0.339064 | maks tüm |ρ| = 0.329319
+
+### [v2] C3 Kodlama benzerliği (özgün kriter): KALDI — Dinük RF maks |ρ| tüm diziler 0.33 (ORF +0.10 +0.06 +0.09; Fickett -0.33 -0.31 -0.28); ORF-eşleşmiş düşüş -0.032
+
+### [v2] C3 Kodlama benzerliği (değişiklik 2, geçerli): KALDI — Dinük RF maks sınıf içi |ρ| 0.3391 (ham); düşüş ORF -0.032, Fickett +0.001
+===== [v2] c5_crop_test =====
+[cache] havuz /home/claude/fresh/plant_ncrna_core/cache/kt_pool.pkl dosyasından okundu (3679 lokus)
+[tasarım] v2
+Çekirdek doğrulaması [v2] (Dinük RF E0): 0.684494195688 vs yayımlanan 0.684494195688
+Dinük RF: tam 0.683 | (a) 0.585 | (b) 0.609
+3-mer RF: tam 0.691 | (a) 0.571 | (b) 0.590
+3-mer SVM: tam 0.715 | (a) 0.607 | (b) 0.609
+
+    Model   tam  (a) yalnız test kırpık  düşüş (a)  (b) eğitim+test kırpık  düşüş (b)
+ Dinük RF 0.683                   0.585      0.098                   0.609      0.073
+ 3-mer RF 0.691                   0.571      0.120                   0.590      0.101
+3-mer SVM 0.715                   0.607      0.109                   0.609      0.107
+
+### [v2] C5 Kırpma testi: GEÇTİ — Dinük RF 0.683 -> (a) 0.585 [düşüş +0.098], (b) 0.609 [düşüş +0.073]
+===== [v2] b1_fold_overlap =====
+[cache] havuz /home/claude/fresh/plant_ncrna_core/cache/kt_pool.pkl dosyasından okundu (3679 lokus)
+[tasarım] v2
+Evren: 502 benzersiz transkript; 12-mer indeksi kuruluyor...
+topluluk  : 150 fold×çekiliş kontrolü | lokus 0 | 12-mer çift 28 (benzersiz test dizisi 1)
+stabilite : 50 fold×çekiliş kontrolü | lokus 0 | 12-mer çift 0 (benzersiz test dizisi 0)
+orig      : 5 fold×çekiliş kontrolü | lokus 0 | 12-mer çift 0 (benzersiz test dizisi 0)
+
+Örnekler:
+       şema    tür        test      eğitim  değer
+topluluk E0 12-mer AT2G22482.1 AT2G07585.1    1.0
+
+### [v2] B1 Fold içi örtüşme: KALDI — lokus 0, 12-mer 28 (benzersiz çift 1); bkz. b1_fold_overlap_hits.csv
+===== [v2] b2_blast_homology =====
+[cache] havuz /home/claude/fresh/plant_ncrna_core/cache/kt_pool.pkl dosyasından okundu (3679 lokus)
+[tasarım] v2
+Evren: 295 dizi (84 poz)
+Warning: [blastn] Number of threads was reduced to 2 to match the number of available CPUs
+BLASTN homolog çift (e<=1e-05, kapsama>=50%): 5
+Birden çok pozitif içeren küme: 1 (toplam 2 pozitif)
+poz-poz homolog çift: 1 | poz-neg / neg-neg: 4
+Fold değiştiren pozitif (B1 fold'larına göre): 0
+Doğrulama (homoloji yok, Dinük RF E0): 0.684494195688 vs yayımlanan 0.684494195688
+Dinük RF: önce 0.685 -> B2 0.687 | en düşük alt GA 0.612
+3-mer RF: önce 0.693 -> B2 0.693 | en düşük alt GA 0.614
+3-mer SVM: önce 0.716 -> B2 0.717 | en düşük alt GA 0.632
+
+    Model AUROC önce (3 top.) AUROC B2 (3 top.)  düşüş (ort) %95 GA (en kötü topluluk)  alt sınır
+ Dinük RF   0.684 0.683 0.688 0.690 0.683 0.688       -0.002            [0.612, 0.761]      0.612
+ 3-mer RF   0.687 0.695 0.696 0.688 0.697 0.696       -0.001            [0.614, 0.770]      0.614
+3-mer SVM   0.709 0.705 0.735 0.710 0.706 0.735       -0.001            [0.632, 0.800]      0.632
+
+Yalnız homoloji nedeniyle eğitimden çıkarılan (Dinük RF, 3 topluluk × 5 fold × 10 çekiliş toplamı): 0 pozitif, 50 negatif örnek
+
+### [v2] B2 Paralog/homoloji: GEÇTİ — 5 BLAST homolog çift, 0 pozitif fold değiştirdi; Dinük RF AUROC düşüşü -0.002, alt GA 0.612
+===== [v2] b3_query_positive_overlap =====
+[cache] havuz /home/claude/fresh/plant_ncrna_core/cache/kt_pool.pkl dosyasından okundu (3679 lokus)
+[tasarım] v2
+Sorgu ath: 988 dizi (bilinen çıkarıldı: 12)
+Sorgu tomato: 1000 dizi (bilinen çıkarıldı: 0)
+Sorgu pepper: 1000 dizi (bilinen çıkarıldı: 0)
+Sorgu rice: 1000 dizi (bilinen çıkarıldı: 0)
+ath    : aşama 1 0 sorgu | aşama 2 (skorlanan) 0 sorgu
+tomato : aşama 1 0 sorgu | aşama 2 (skorlanan) 0 sorgu
+pepper : aşama 1 0 sorgu | aşama 2 (skorlanan) 0 sorgu
+rice   : aşama 1 0 sorgu | aşama 2 (skorlanan) 0 sorgu
+
+### [v2] B3 Sorgu setlerinde pozitif: GEÇTİ — skorlanan kümede 0 eşleşme (aşama 1: 0)
+===== [v2] b6_duplicates =====
+[cache] havuz /home/claude/fresh/plant_ncrna_core/cache/kt_pool.pkl dosyasından okundu (3679 lokus)
+[tasarım] v2
+502 benzersiz id (84 poz, 418 neg)
+tip       kategori
+alt dizi  neg-neg     1
+     tip kategori        kısa        uzun  uzunluk
+alt dizi  neg-neg AT2G22482.1 AT2G07585.1 436/1051
+
+### [v2] B6 Yinelenen dizi: KALDI — 1 çift (alt dizi neg-neg: 1)
+===== [v2] c4_permutation_null =====
+[cache] havuz /home/claude/fresh/plant_ncrna_core/cache/kt_pool.pkl dosyasından okundu (3679 lokus)
+[tasarım] v2
+Çekirdek doğrulaması [v2] (Dinük RF E0): 0.684494195688 vs yayımlanan 0.684494195688
+  10/100 permütasyon | null ort 0.499
+  20/100 permütasyon | null ort 0.497
+  30/100 permütasyon | null ort 0.502
+  40/100 permütasyon | null ort 0.502
+  50/100 permütasyon | null ort 0.502
+  60/100 permütasyon | null ort 0.501
+  70/100 permütasyon | null ort 0.503
+  80/100 permütasyon | null ort 0.504
+  90/100 permütasyon | null ort 0.504
+  100/100 permütasyon | null ort 0.503
+
+Gözlenen 0.684 | null ort 0.503 ± 0.029 | %99 0.562 | maks 0.567 | p = 0.0099
+
+### [v2] C4 Permütasyon null: GEÇTİ — gözlenen 0.684 vs null 0.503±0.029 (%99 0.562, n=100), p=0.0099

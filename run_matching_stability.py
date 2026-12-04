@@ -96,7 +96,7 @@ def draw(pos, pool, seed, k=5):
     for i in rng.permutation(len(pos)):
         d = np.linalg.norm(Q - P[i], axis=1)
         d[~avail] = np.inf
-        cand = np.argsort(d)[:k]
+        cand = np.argsort(d, kind="stable")[:k]
         j = rng.choice(cand)
         pick[i] = j
         avail[j] = False
@@ -121,7 +121,7 @@ def draw_stratified(pos, pool, seed, k=5):
             raise ValueError(f"Katman '{ps[i]}' için havuzda uygun aday kalmadı (pozitif {pos.id.iloc[i]})")
         d = np.linalg.norm(Q - P[i], axis=1)
         d[~ok] = np.inf
-        cand = np.argsort(d)[:min(k, int(ok.sum()))]
+        cand = np.argsort(d, kind="stable")[:min(k, int(ok.sum()))]
         j = rng.choice(cand)
         pick[i] = j
         avail[j] = False
@@ -183,12 +183,19 @@ def main():
     rows.append(r)
     print("orig tamam", flush=True)
 
-    for sd in range(a.draws):
+    def one_draw(sd):
         neg, bal = draw(pos, pool, seed=1000 + sd)
         df = pd.concat([pos.assign(group=range(len(pos))), neg.assign(group=range(len(neg)))], ignore_index=True)
         r = evaluate(df, df.group.values, queries)
         r["çekiliş"] = f"s{sd}"
         r.update({("denge", c): p for c, p in bal.items()})
+        return r, bal
+
+    # Her çekiliş kendi tohumuyla (1000+sd) bağımsız: paralel ve sıralı koşu birebir aynı sonucu verir.
+    from joblib import Parallel, delayed
+    from utils import n_jobs
+    for sd, (r, bal) in enumerate(Parallel(n_jobs=min(n_jobs(), a.draws))(delayed(one_draw)(sd)
+                                                                          for sd in range(a.draws))):
         rows.append(r)
         print(f"çekiliş {sd}: denge p " + " ".join(f"{c}={p:.2f}" for c, p in bal.items()), flush=True)
 

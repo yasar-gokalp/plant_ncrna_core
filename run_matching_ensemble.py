@@ -133,12 +133,17 @@ def main():
         gc = q.seq.map(lambda s: (s.count("G") + s.count("C")) / len(s))
         queries[sp] = (q, R.features(q), pd.qcut(gc, 4, labels=False).values)
 
-    rows = []
-    for e in range(a.ensembles):
+    def one_ensemble(e):
         seeds = [seed0 + 100 * e + i for i in range(a.size)]   # v1: 5000+, v2: 7000+ (bağımsız)
         r = run_ensemble(pos, pool, seeds, queries, Fpos, draw_fn=draw_fn)
         r["topluluk"] = f"E{e}"
-        rows.append(r)
+        return r
+
+    # Topluluklar bağımsız tohumlarla: paralel ve sıralı koşu birebir aynı sonucu verir.
+    from joblib import Parallel, delayed
+    from utils import n_jobs
+    rows = Parallel(n_jobs=min(n_jobs(), a.ensembles))(delayed(one_ensemble)(e) for e in range(a.ensembles))
+    for e in range(a.ensembles):
         print(f"Topluluk E{e} tamam ({a.size} çekiliş)", flush=True)
 
     res = pd.DataFrame(rows).set_index("topluluk")

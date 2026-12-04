@@ -1,0 +1,21 @@
+[cache] havuz /home/claude/fresh/plant_ncrna_core/cache/kt_pool.pkl dosyasından okundu (3679 lokus)
+[tasarım] v1
+Evren: 403 dizi (84 poz)
+Warning: [blastn] Number of threads was reduced to 2 to match the number of available CPUs
+BLASTN homolog çift (e<=1e-05, kapsama>=50%): 6
+Birden çok pozitif içeren küme: 1 (toplam 2 pozitif)
+poz-poz homolog çift: 1 | poz-neg / neg-neg: 5
+Fold değiştiren pozitif (B1 fold'larına göre): 0
+Doğrulama (homoloji yok, Dinük RF E0): 0.769810267857 vs yayımlanan 0.769810267857
+Dinük RF: önce 0.763 -> B2 0.761 | en düşük alt GA 0.693
+3-mer RF: önce 0.757 -> B2 0.760 | en düşük alt GA 0.694
+3-mer SVM: önce 0.790 -> B2 0.790 | en düşük alt GA 0.725
+
+    Model AUROC önce (3 top.) AUROC B2 (3 top.)  düşüş (ort) %95 GA (en kötü topluluk)  alt sınır
+ Dinük RF   0.770 0.760 0.760 0.766 0.757 0.760        0.002            [0.693, 0.825]      0.693
+ 3-mer RF   0.768 0.752 0.751 0.770 0.755 0.754       -0.003            [0.694, 0.825]      0.694
+3-mer SVM   0.799 0.784 0.787 0.799 0.784 0.787       -0.000            [0.725, 0.850]      0.725
+
+Yalnız homoloji nedeniyle eğitimden çıkarılan (Dinük RF, 3 topluluk × 5 fold × 10 çekiliş toplamı): 50 pozitif, 41 negatif örnek
+
+### B2 Paralog/homoloji: GEÇTİ — 6 BLAST homolog çift, 0 pozitif fold değiştirdi; Dinük RF AUROC düşüşü +0.002, alt GA 0.693

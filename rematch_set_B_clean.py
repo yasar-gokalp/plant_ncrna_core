@@ -197,8 +197,8 @@ def main():
     d0 = np.linalg.norm(X_pool - X_t0, axis=1)
     d1 = np.linalg.norm(X_pool - X_t1, axis=1)
 
-    top0 = np.argsort(d0)[:5]
-    top1 = np.argsort(d1)[:5]
+    top0 = np.argsort(d0, kind="stable")[:5]
+    top1 = np.argsort(d1, kind="stable")[:5]
 
     best_pair = None
     best_dist = float("inf")

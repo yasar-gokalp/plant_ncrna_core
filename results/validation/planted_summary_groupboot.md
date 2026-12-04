@@ -1,0 +1,8 @@
+| scenario               | arm               |   n |   dinuc_auc_median |   signal_rate |   cov_auc_median |   shortcut_flag_rate |   uni_flag_rate |   B1_cross_pairs_median |
+|:-----------------------|:------------------|----:|-------------------:|--------------:|-----------------:|---------------------:|----------------:|------------------------:|
+| S0 null                | Tool 1 eşleştirme |  30 |              0.499 |         0.1   |            0.495 |                0.067 |           0     |                     0   |
+| S2 izoform sızıntısı   | naif KFold        |  30 |              0.784 |         1     |            0.664 |                0.767 |           0.067 |                   105.5 |
+| S2 izoform sızıntısı   | Tool 1 grup CV    |  30 |              0.486 |         0.067 |            0.451 |                0.167 |           0.067 |                     0   |
+| S3 gerçek sinyal b=0.5 | Tool 1 eşleştirme |  30 |              0.545 |         0.333 |            0.504 |                0.1   |           0     |                     0   |
+| S3 gerçek sinyal b=1.0 | Tool 1 eşleştirme |  30 |              0.673 |         0.967 |            0.511 |                0.067 |           0     |                     0   |
+| S3 gerçek sinyal b=1.5 | Tool 1 eşleştirme |  30 |              0.811 |         1     |            0.493 |                0.133 |           0     |                     0   |

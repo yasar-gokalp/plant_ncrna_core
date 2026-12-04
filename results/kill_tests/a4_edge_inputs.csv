@@ -4,7 +4,7 @@ N içeren (%30 N),UYARI: UYARI [read_fasta]: in.fa: 1 dizide ACGT dışı karakt
 <200 nt (150 nt),UYARI: UYARI [read_fasta]: in.fa: 1 dizi <200 nt (lncRNA tanımı dışında; skor güvenilir,True
 boş dizi,UYARI: UYARI [read_fasta]: in.fa: 1 boş dizi; skorları anlamsız (ör. ['a']),True
 yinelenen ID,UYARI: UYARI [read_fasta]: in.fa: 1 yinelenen ID; yalnız son kayıt tutuldu (ör. ['a']),True
-başlıksız dizi,AÇIK HATA: /tmp/kt_a4_u7b294ou/in.fa: 1. satırda başlıksız dizi — FASTA kaydı '>' ile başlamalı,True
+başlıksız dizi,AÇIK HATA: /tmp/kt_a4_96b9b1ib/in.fa: 1. satırda başlıksız dizi — FASTA kaydı '>' ile başlamalı,True
 pipe başlık ID çakışması,UYARI: UYARI [read_fasta]: in.fa: 1 yinelenen ID; yalnız son kayıt tutuldu (ör. ['ID1'],True
 küçük harf,doğru işlendi (skor birebir),True
 U içeren (RNA),doğru işlendi (skor birebir),True

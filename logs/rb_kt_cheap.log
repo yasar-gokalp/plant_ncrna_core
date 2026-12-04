@@ -1,0 +1,132 @@
+===== a6_feature_check =====
+Sütun sırası: K2[:5]=['AA', 'AC', 'AG', 'AT', 'CA'] K3[:5]=['AAA', 'AAC', 'AAG', 'AAT', 'ACA']
+AAAA       Dinük(16)  maks fark 0.0e+00 | toplam 1.000000000000 -> OK
+AAAA       3-mer(64)  maks fark 0.0e+00 | toplam 1.000000000000 -> OK
+ACGTACGT   Dinük(16)  maks fark 0.0e+00 | toplam 1.000000000000 -> OK
+ACGTACGT   3-mer(64)  maks fark 0.0e+00 | toplam 1.000000000000 -> OK
+GGCC       Dinük(16)  maks fark 0.0e+00 | toplam 1.000000000000 -> OK
+GGCC       3-mer(64)  maks fark 0.0e+00 | toplam 1.000000000000 -> OK
+TTGCA      Dinük(16)  maks fark 0.0e+00 | toplam 1.000000000000 -> OK
+TTGCA      3-mer(64)  maks fark 0.0e+00 | toplam 1.000000000000 -> OK
+Rastgele diziler Dinük(16): toplam-1 maks sapma 1.1e-16
+Rastgele diziler 3-mer(64): toplam-1 maks sapma 0.0e+00
+
+### A6 Özellik doğruluğu: GEÇTİ — elle hesapla birebir, toplam=1
+===== a4_edge_inputs =====
+OK   N içeren (%30 N)           UYARI: UYARI [read_fasta]: in.fa: 1 dizide ACGT dışı karakter (en yüksek oran %28); bu 
+OK   IUPAC (R/Y, %30)           UYARI: UYARI [read_fasta]: in.fa: 1 dizide ACGT dışı karakter (en yüksek oran %30); bu 
+OK   <200 nt (150 nt)           UYARI: UYARI [read_fasta]: in.fa: 1 dizi <200 nt (lncRNA tanımı dışında; skor güvenilir
+OK   boş dizi                   UYARI: UYARI [read_fasta]: in.fa: 1 boş dizi; skorları anlamsız (ör. ['a'])
+OK   yinelenen ID               UYARI: UYARI [read_fasta]: in.fa: 1 yinelenen ID; yalnız son kayıt tutuldu (ör. ['a'])
+OK   başlıksız dizi             AÇIK HATA: /tmp/kt_a4_96b9b1ib/in.fa: 1. satırda başlıksız dizi — FASTA kaydı '>' ile başlamalı
+OK   pipe başlık ID çakışması   UYARI: UYARI [read_fasta]: in.fa: 1 yinelenen ID; yalnız son kayıt tutuldu (ör. ['ID1']
+OK   küçük harf                 doğru işlendi (skor birebir)
+OK   U içeren (RNA)             doğru işlendi (skor birebir)
+OK   CRLF satır sonu            doğru işlendi (skor birebir)
+
+### A4 Uç girdiler: GEÇTİ — 10/10 durum doğru
+===== b6_duplicates =====
+[cache] havuz /home/claude/fresh/plant_ncrna_core/cache/kt_pool.pkl dosyasından okundu (3679 lokus)
+[tasarım] v1
+410 benzersiz id (84 poz, 326 neg)
+Yinelenen/alt dizi: 0
+
+### B6 Yinelenen dizi: GEÇTİ — 0 çift
+===== b1_fold_overlap =====
+[cache] havuz /home/claude/fresh/plant_ncrna_core/cache/kt_pool.pkl dosyasından okundu (3679 lokus)
+[tasarım] v1
+Evren: 410 benzersiz transkript; 12-mer indeksi kuruluyor...
+topluluk  : 150 fold×çekiliş kontrolü | lokus 0 | 12-mer çift 0 (benzersiz test dizisi 0)
+stabilite : 50 fold×çekiliş kontrolü | lokus 0 | 12-mer çift 0 (benzersiz test dizisi 0)
+orig      : 5 fold×çekiliş kontrolü | lokus 0 | 12-mer çift 0 (benzersiz test dizisi 0)
+
+### B1 Fold içi örtüşme: GEÇTİ — 3 şemada 0 lokus, 0 çift
+===== b3_query_positive_overlap =====
+[cache] havuz /home/claude/fresh/plant_ncrna_core/cache/kt_pool.pkl dosyasından okundu (3679 lokus)
+[tasarım] v1
+Sorgu ath: 988 dizi (bilinen çıkarıldı: 12)
+Sorgu tomato: 1000 dizi (bilinen çıkarıldı: 0)
+Sorgu pepper: 1000 dizi (bilinen çıkarıldı: 0)
+Sorgu rice: 1000 dizi (bilinen çıkarıldı: 0)
+ath    : aşama 1 0 sorgu | aşama 2 (skorlanan) 0 sorgu
+tomato : aşama 1 0 sorgu | aşama 2 (skorlanan) 0 sorgu
+pepper : aşama 1 0 sorgu | aşama 2 (skorlanan) 0 sorgu
+rice   : aşama 1 0 sorgu | aşama 2 (skorlanan) 0 sorgu
+
+### B3 Sorgu setlerinde pozitif: GEÇTİ — skorlanan kümede 0 eşleşme (aşama 1: 0)
+===== a5_score_invariance =====
+[cache] havuz /home/claude/fresh/plant_ncrna_core/cache/kt_pool.pkl dosyasından okundu (3679 lokus)
+[tasarım] v1
+Sorgu pepper: 1000 dizi (bilinen çıkarıldı: 0)
+OK   Topluluk Dinük RF: sıra+ID 0.0e+00 | tekrar 0.0e+00 | tek tek 1.1e-16
+OK   Topluluk 3-mer RF: sıra+ID 0.0e+00 | tekrar 0.0e+00 | tek tek 1.1e-16
+OK   Topluluk 3-mer SVM: sıra+ID 0.0e+00 | tekrar 0.0e+00 | tek tek 1.1e-16
+OK   CLI score_fasta_kmer: maks fark 0.0e+00 (300 dizi)
+
+### A5 Skor tutarlılığı: GEÇTİ — Dinük RF: sıra+ID 0.0e+00 | tekrar 0.0e+00 | tek tek 1.1e-16 | 3-mer RF: sıra+ID 0.0e+00 | tekrar 0.0e+00 | tek tek 1.1e-16 | 3-mer SVM: sıra+ID 0.0e+00 | tekrar 0.0e+00 | tek tek 1.1e-16 | CLI score_fasta_kmer: maks fark 0.0e+00 (300 dizi)
+
+===== ÖZET (results/kill_tests/summary.csv) =====
+test,sonuc,detay,commit,zaman
+A6 Özellik doğruluğu,GEÇTİ,"elle hesapla birebir, toplam=1",7a3a1a5,2026-11-27T19:00:21
+A4 Uç girdiler,KALDI,"3/10 durum doğru; kalan: N içeren (%30 N), IUPAC (R/Y, %30), <200 nt (150 nt), boş dizi, yinelenen ID, başlıksız dizi, pipe başlık ID çakışması",7a3a1a5,2026-11-27T19:00:22
+B6 Yinelenen dizi,GEÇTİ,0 çift,7a3a1a5,2026-11-27T19:00:26
+B1 Fold içi örtüşme,KALDI,"lokus 0, 12-mer 62 (benzersiz çift 2); bkz. b1_fold_overlap_hits.csv",7a3a1a5,2026-11-27T19:00:29
+A5 Skor tutarlılığı,GEÇTİ,Dinük RF: sıra+ID 0.0e+00 | tekrar 0.0e+00 | tek tek 2.2e-16 | 3-mer RF: sıra+ID 0.0e+00 | tekrar 0.0e+00 | tek tek 1.1e-16 | 3-mer SVM: sıra+ID 0.0e+00 | tekrar 0.0e+00 | tek tek 2.2e-16 | CLI score_fasta_kmer: maks fark 0.0e+00 (300 dizi),7a3a1a5,2026-11-27T19:01:27
+A4 Uç girdiler,GEÇTİ,10/10 durum doğru,f7f833a,2026-11-27T19:10:47
+A6 Özellik doğruluğu,GEÇTİ,"elle hesapla birebir, toplam=1",f7f833a,2026-11-27T19:10:48
+B1 Fold içi örtüşme,GEÇTİ,"3 şemada 0 lokus, 0 çift",f7f833a,2026-11-27T19:10:51
+B3 Sorgu setlerinde pozitif,GEÇTİ,skorlanan kümede 0 eşleşme (aşama 1: 0),f7f833a,2026-11-27T19:11:18
+A5 Skor tutarlılığı,GEÇTİ,Dinük RF: sıra+ID 0.0e+00 | tekrar 0.0e+00 | tek tek 2.2e-16 | 3-mer RF: sıra+ID 0.0e+00 | tekrar 0.0e+00 | tek tek 1.1e-16 | 3-mer SVM: sıra+ID 0.0e+00 | tekrar 0.0e+00 | tek tek 2.2e-16 | CLI score_fasta_kmer: maks fark 0.0e+00 (300 dizi),f7f833a,2026-11-27T19:11:43
+B2 Paralog/homoloji,GEÇTİ,"6 BLAST homolog çift, 0 pozitif fold değiştirdi; Dinük RF AUROC düşüşü +0.001, alt GA 0.696",cf868bd,2026-11-27T19:34:40
+C1 Geniş kovaryat,KALDI,"AUROC 0.838 0.849 0.847; GA'lar 0.5 içermiyor; kısayol adayı: log_uzaklık, yakın_kodlayan, biyotip(lncRNA)",dca2ab3,2026-11-27T19:44:24
+C2 Genomik bağlam,GEÇTİ,"intergenik poz %79 vs neg %38 (Fisher p=2.1e-11); Dinük RF intergenik AUROC 0.714 0.718 0.710, düşüş +0.049, alt GA 0.621",dca2ab3,2026-11-27T19:45:17
+C3 Kodlama benzerliği (özgün kriter),GEÇTİ,Dinük RF maks |ρ| tüm diziler 0.20 (ORF -0.05 -0.03 -0.05; Fickett -0.18 -0.20 -0.16); ORF-eşleşmiş düşüş -0.033,dca2ab3,2026-11-27T19:45:22
+C3 Kodlama benzerliği (değişiklik 2 önerisi),KALDI,"Dinük RF maks sınıf içi |ρ| 0.30; düşüş ORF -0.033, Fickett +0.019",dca2ab3,2026-11-27T19:45:22
+C5 Kırpma testi,GEÇTİ,"Dinük RF 0.763 -> (a) 0.682 [düşüş +0.081], (b) 0.688 [düşüş +0.075]",dca2ab3,2026-11-27T19:46:26
+C4 Permütasyon null,GEÇTİ,"gözlenen 0.770 vs null 0.499±0.041 (%99 0.575, n=100), p=0.0099",dca2ab3,2026-11-27T19:53:40
+C1b Biyotip katmanları,KALDI,"biyotip=ncRNA: 0.677 0.650 0.664 (alt GA 0.531, n 67/53); biyotip=lncRNA: 0.716 0.710 0.721 (alt GA 0.597, n 17/331); intergenik ∩ ncRNA: 0.658 0.635 0.649 (alt GA 0.499, n 62/39)",298c501,2026-11-27T20:02:34
+C3 Kodlama benzerliği (özgün kriter),GEÇTİ,Dinük RF maks |ρ| tüm diziler 0.20 (ORF -0.05 -0.03 -0.05; Fickett -0.18 -0.20 -0.16); ORF-eşleşmiş düşüş -0.033,298c501,2026-11-27T20:02:40
+"C3 Kodlama benzerliği (değişiklik 2, geçerli)",GEÇTİ,"Dinük RF maks sınıf içi |ρ| 0.2999 (ham); düşüş ORF -0.033, Fickett +0.019",298c501,2026-11-27T20:02:40
+[v2] V2-1 Denge,GEÇTİ,"katman eşleşmesi min 1.000; kovaryat p min length 0.00, gc 0.20, exon_count 0.66, isoform_count 0.01",225c350,2026-11-27T20:13:10
+[v2] V2-1b Kovaryat kısayolu,KALDI,"4 kovaryat RF AUROC 0.677 [0.607, 0.741] | 0.687 [0.623, 0.750] | 0.663 [0.590, 0.729]",225c350,2026-11-27T20:13:27
+[v2] V2-3 Sinyal,GEÇTİ,Dinük RF AUROC 0.685 0.679 0.688; en düşük alt GA 0.606,225c350,2026-11-27T20:13:46
+[v2] V2-4 Kalibrasyon,KALDI,domates -4.22 -2.28 -2.78; biber -4.09 -2.07 -2.53,225c350,2026-11-27T20:13:46
+[v2] C1 Geniş kovaryat,GEÇTİ,AUROC 0.537 0.509 0.488; GA'lar 0.5 içeriyor; kısayol adayı: yok,225c350,2026-11-27T20:14:10
+[v2] C1b Biyotip katmanları,KALDI,"biyotip=ncRNA: 0.693 0.682 0.686 (alt GA 0.597, n 67/317); biyotip=lncRNA: 0.653 0.683 0.707 (alt GA 0.496, n 17/83); intergenik ∩ ncRNA: 0.680 0.667 0.673 (alt GA 0.579, n 62/297)",225c350,2026-11-27T20:15:39
+[v2] C2 Genomik bağlam,GEÇTİ,"intergenik poz %79 vs neg %60 (Fisher p=0.0028); Dinük RF intergenik AUROC 0.682 0.670 0.679, düşüş +0.007, alt GA 0.583",225c350,2026-11-27T20:16:12
+[v2] C3 Kodlama benzerliği (özgün kriter),KALDI,Dinük RF maks |ρ| tüm diziler 0.33 (ORF +0.10 +0.07 +0.08; Fickett -0.33 -0.31 -0.28); ORF-eşleşmiş düşüş -0.031,225c350,2026-11-27T20:16:19
+"[v2] C3 Kodlama benzerliği (değişiklik 2, geçerli)",KALDI,"Dinük RF maks sınıf içi |ρ| 0.3313 (ham); düşüş ORF -0.031, Fickett +0.005",225c350,2026-11-27T20:16:19
+[v2] C5 Kırpma testi,GEÇTİ,"Dinük RF 0.684 -> (a) 0.584 [düşüş +0.100], (b) 0.610 [düşüş +0.074]",225c350,2026-11-27T20:17:25
+[v2] B1 Fold içi örtüşme,KALDI,"lokus 0, 12-mer 28 (benzersiz çift 1); bkz. b1_fold_overlap_hits.csv",225c350,2026-11-27T20:17:30
+[v2] B2 Paralog/homoloji,GEÇTİ,"5 BLAST homolog çift, 0 pozitif fold değiştirdi; Dinük RF AUROC düşüşü -0.003, alt GA 0.610",225c350,2026-11-27T20:18:41
+[v2] B3 Sorgu setlerinde pozitif,GEÇTİ,skorlanan kümede 0 eşleşme (aşama 1: 0),225c350,2026-11-27T20:19:13
+[v2] B6 Yinelenen dizi,KALDI,1 çift (alt dizi neg-neg: 1),225c350,2026-11-27T20:19:17
+[v2] C4 Permütasyon null,GEÇTİ,"gözlenen 0.685 vs null 0.504±0.028 (%99 0.565, n=100), p=0.0099",225c350,2026-11-27T20:26:15
+IV Artımlı değer (dinükleotid),KALDI,A 0.845 0.857 0.855 | B 0.863 0.867 0.869 | Δ +0.018 +0.010 +0.014; en düşük alt GA -0.024,2efd129,2026-11-27T20:43:46
+A6 Özellik doğruluğu,GEÇTİ,"elle hesapla birebir, toplam=1",fed90b7,2026-11-30T06:02:09
+A4 Uç girdiler,GEÇTİ,10/10 durum doğru,fed90b7,2026-11-30T06:02:10
+B6 Yinelenen dizi,GEÇTİ,0 çift,fed90b7,2026-11-30T06:02:15
+B1 Fold içi örtüşme,GEÇTİ,"3 şemada 0 lokus, 0 çift",fed90b7,2026-11-30T06:02:18
+B3 Sorgu setlerinde pozitif,GEÇTİ,skorlanan kümede 0 eşleşme (aşama 1: 0),fed90b7,2026-11-30T06:02:53
+A5 Skor tutarlılığı,GEÇTİ,Dinük RF: sıra+ID 0.0e+00 | tekrar 0.0e+00 | tek tek 1.1e-16 | 3-mer RF: sıra+ID 0.0e+00 | tekrar 0.0e+00 | tek tek 1.1e-16 | 3-mer SVM: sıra+ID 0.0e+00 | tekrar 0.0e+00 | tek tek 1.1e-16 | CLI score_fasta_kmer: maks fark 0.0e+00 (300 dizi),fed90b7,2026-11-30T06:03:26
+[v2] V2-1 Denge,GEÇTİ,"katman eşleşmesi min 1.000; kovaryat p min length 0.00, gc 0.20, exon_count 0.66, isoform_count 0.01",fed90b7,2026-11-30T06:06:25
+[v2] V2-1b Kovaryat kısayolu,KALDI,"4 kovaryat RF AUROC 0.676 [0.608, 0.741] | 0.687 [0.622, 0.749] | 0.663 [0.590, 0.728]",fed90b7,2026-11-30T06:06:48
+[v2] V2-3 Sinyal,GEÇTİ,Dinük RF AUROC 0.683 0.677 0.688; en düşük alt GA 0.603,fed90b7,2026-11-30T06:07:13
+[v2] V2-4 Kalibrasyon,KALDI,domates -4.53 -2.37 -2.39; biber -4.41 -2.18 -2.20,fed90b7,2026-11-30T06:07:13
+[v2] C1 Geniş kovaryat,GEÇTİ,AUROC 0.537 0.506 0.489; GA'lar 0.5 içeriyor; kısayol adayı: yok,fed90b7,2026-11-30T06:07:43
+[v2] C1b Biyotip katmanları,KALDI,"biyotip=ncRNA: 0.692 0.679 0.687 (alt GA 0.595, n 67/317); biyotip=lncRNA: 0.648 0.683 0.703 (alt GA 0.487, n 17/83); intergenik ∩ ncRNA: 0.679 0.663 0.673 (alt GA 0.574, n 62/297)",fed90b7,2026-11-30T06:09:30
+[v2] C2 Genomik bağlam,GEÇTİ,"intergenik poz %79 vs neg %60 (Fisher p=0.0028); Dinük RF intergenik AUROC 0.681 0.666 0.679, düşüş +0.007, alt GA 0.580",fed90b7,2026-11-30T06:10:06
+[v2] C3 Kodlama benzerliği (özgün kriter),KALDI,Dinük RF maks |ρ| tüm diziler 0.33 (ORF +0.10 +0.06 +0.09; Fickett -0.33 -0.31 -0.28); ORF-eşleşmiş düşüş -0.032,fed90b7,2026-11-30T06:10:15
+"[v2] C3 Kodlama benzerliği (değişiklik 2, geçerli)",KALDI,"Dinük RF maks sınıf içi |ρ| 0.3391 (ham); düşüş ORF -0.032, Fickett +0.001",fed90b7,2026-11-30T06:10:15
+[v2] C5 Kırpma testi,KALDI,"Dinük RF 0.683 -> (a) 0.580 [düşüş +0.103], (b) 0.610 [düşüş +0.072]",fed90b7,2026-11-30T06:11:35
+[v2] B1 Fold içi örtüşme,KALDI,"lokus 0, 12-mer 28 (benzersiz çift 1); bkz. b1_fold_overlap_hits.csv",fed90b7,2026-11-30T06:11:40
+[v2] B2 Paralog/homoloji,GEÇTİ,"5 BLAST homolog çift, 0 pozitif fold değiştirdi; Dinük RF AUROC düşüşü -0.002, alt GA 0.609",fed90b7,2026-11-30T06:12:53
+[v2] B3 Sorgu setlerinde pozitif,GEÇTİ,skorlanan kümede 0 eşleşme (aşama 1: 0),fed90b7,2026-11-30T06:13:28
+[v2] B6 Yinelenen dizi,KALDI,1 çift (alt dizi neg-neg: 1),fed90b7,2026-11-30T06:13:32
+[v2] C4 Permütasyon null,GEÇTİ,"gözlenen 0.683 vs null 0.504±0.028 (%99 0.563, n=100), p=0.0099",fed90b7,2026-11-30T06:22:38
+A6 Özellik doğruluğu,GEÇTİ,"elle hesapla birebir, toplam=1",fed90b7,2026-12-04T14:28:00
+A4 Uç girdiler,GEÇTİ,10/10 durum doğru,fed90b7,2026-12-04T14:28:01
+B6 Yinelenen dizi,GEÇTİ,0 çift,fed90b7,2026-12-04T14:28:04
+B1 Fold içi örtüşme,GEÇTİ,"3 şemada 0 lokus, 0 çift",fed90b7,2026-12-04T14:28:09
+B3 Sorgu setlerinde pozitif,GEÇTİ,skorlanan kümede 0 eşleşme (aşama 1: 0),fed90b7,2026-12-04T14:28:46
+A5 Skor tutarlılığı,GEÇTİ,Dinük RF: sıra+ID 0.0e+00 | tekrar 0.0e+00 | tek tek 1.1e-16 | 3-mer RF: sıra+ID 0.0e+00 | tekrar 0.0e+00 | tek tek 1.1e-16 | 3-mer SVM: sıra+ID 0.0e+00 | tekrar 0.0e+00 | tek tek 1.1e-16 | CLI score_fasta_kmer: maks fark 0.0e+00 (300 dizi),fed90b7,2026-12-04T14:29:24

@@ -1,0 +1,49 @@
+EVLncRNAs3 dizileri dışlamaya eklendi: 178
+Havuz: 3679 lokus | dışlanan: SetB poz 84, SetA örtüşme 99, EVLncRNAs3 AT lokus 95
+Sorgu ath: 988 dizi (bilinen fonksiyonel çıkarıldı: 12)
+Sorgu tomato: 1000 dizi (bilinen fonksiyonel çıkarıldı: 0)
+Sorgu pepper: 1000 dizi (bilinen fonksiyonel çıkarıldı: 0)
+Sorgu rice: 1000 dizi (bilinen fonksiyonel çıkarıldı: 0)
+orig tamam
+çekiliş 0: denge p length=0.57 gc=0.60 exon_count=0.76 isoform_count=0.95
+çekiliş 1: denge p length=0.46 gc=0.74 exon_count=0.85 isoform_count=0.93
+çekiliş 2: denge p length=0.54 gc=1.00 exon_count=0.88 isoform_count=0.94
+çekiliş 3: denge p length=0.33 gc=0.66 exon_count=0.79 isoform_count=0.84
+çekiliş 4: denge p length=0.36 gc=0.36 exon_count=0.97 isoform_count=0.83
+çekiliş 5: denge p length=0.36 gc=0.57 exon_count=0.88 isoform_count=0.88
+çekiliş 6: denge p length=0.49 gc=0.69 exon_count=0.85 isoform_count=0.99
+çekiliş 7: denge p length=0.77 gc=0.36 exon_count=0.81 isoform_count=0.99
+çekiliş 8: denge p length=0.52 gc=0.45 exon_count=0.78 isoform_count=0.84
+çekiliş 9: denge p length=0.65 gc=0.34 exon_count=0.84 isoform_count=0.87
+
+=== ÖZET: 10 çekiliş (ort ± SS [min, max]) | orig ===
+    Model          Metrik                  çekilişler  orig [-0.3,0.3] içinde
+ Dinük RF           AUROC +0.76 ± 0.02 [+0.73, +0.79] +0.72                  
+ Dinük RF       ath konum -0.02 ± 0.11 [-0.22, +0.14] +0.04             10/10
+ Dinük RF    tomato konum +0.17 ± 0.22 [-0.23, +0.37] -0.08              7/10
+ Dinük RF    pepper konum +0.08 ± 0.25 [-0.32, +0.43] -0.14              7/10
+ Dinük RF      rice konum +0.12 ± 0.19 [-0.20, +0.31] +0.59              9/10
+ Dinük RF    ath GC Q1-Q4 +0.02 ± 0.07 [-0.09, +0.15] -0.14                  
+ Dinük RF tomato GC Q1-Q4 -0.06 ± 0.12 [-0.22, +0.12] -0.17                  
+ Dinük RF pepper GC Q1-Q4 +0.15 ± 0.08 [+0.04, +0.26] +0.05                  
+ Dinük RF   rice GC Q1-Q4 -0.28 ± 0.12 [-0.41, +0.01] -0.35                  
+ 3-mer RF           AUROC +0.76 ± 0.03 [+0.72, +0.79] +0.73                  
+ 3-mer RF       ath konum +0.00 ± 0.16 [-0.23, +0.24] +0.25             10/10
+ 3-mer RF    tomato konum +0.27 ± 0.27 [-0.24, +0.57] +0.20              4/10
+ 3-mer RF    pepper konum +0.05 ± 0.27 [-0.43, +0.39] +0.07              6/10
+ 3-mer RF      rice konum +0.01 ± 0.36 [-0.59, +0.55] +0.92              5/10
+ 3-mer RF    ath GC Q1-Q4 +0.05 ± 0.07 [-0.08, +0.15] -0.06                  
+ 3-mer RF tomato GC Q1-Q4 +0.12 ± 0.08 [+0.01, +0.24] -0.04                  
+ 3-mer RF pepper GC Q1-Q4 +0.24 ± 0.06 [+0.14, +0.30] +0.08                  
+ 3-mer RF   rice GC Q1-Q4 -0.23 ± 0.19 [-0.50, +0.05] -0.57                  
+3-mer SVM           AUROC +0.78 ± 0.02 [+0.75, +0.81] +0.72                  
+3-mer SVM       ath konum -0.26 ± 0.10 [-0.39, -0.10] -0.56              6/10
+3-mer SVM    tomato konum +0.27 ± 0.13 [+0.01, +0.46] -0.34              6/10
+3-mer SVM    pepper konum +0.27 ± 0.16 [-0.01, +0.50] -0.23              6/10
+3-mer SVM      rice konum -0.52 ± 0.14 [-0.74, -0.33] -0.67              0/10
+3-mer SVM    ath GC Q1-Q4 +0.13 ± 0.04 [+0.07, +0.19] +0.07                  
+3-mer SVM tomato GC Q1-Q4 +0.04 ± 0.10 [-0.12, +0.23] -0.10                  
+3-mer SVM pepper GC Q1-Q4 +0.27 ± 0.08 [+0.16, +0.39] +0.06                  
+3-mer SVM   rice GC Q1-Q4 +0.14 ± 0.06 [+0.07, +0.28] +0.20                  
+
+Kaydedildi: matching_stability_results.csv

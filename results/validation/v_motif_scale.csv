@@ -1,0 +1,19 @@
+uzay,ölçüm,kopya,kapsam,ortalama_SD,en_büyük_SD,en_büyük_özellik,n,özellik_sayısı,commit
+Dinük(16),A sınıf etkisi (Ath poz vs neg),,,0.3084,0.8741,15,128 vs 282,16,d9460db
+Dinük(16),"A2 sınıf etkisi (eşleştirilmiş neg, Set A SS)",,,0.3549,0.8662,1,84 vs 291,16,d9460db
+Dinük(16),"A2 sınıf etkisi (eşleştirilmiş neg, kendi SS)",,,0.353,0.8785,1,84 vs 291,16,d9460db
+Dinük(16),B motif dozu,1,0.0121,0.0496,0.1341,10,124,16,d9460db
+Dinük(16),B motif dozu,2,0.0243,0.1008,0.2756,10,124,16,d9460db
+Dinük(16),B motif dozu,4,0.0485,0.2001,0.5611,10,124,16,d9460db
+Dinük(16),B motif dozu,8,0.0971,0.3991,1.1019,10,124,16,d9460db
+Dinük(16),B motif dozu,16,0.1942,0.815,2.1574,10,124,16,d9460db
+Dinük(16),C tür etkisi (Ath poz vs ayçiçeği),,,0.4124,0.9335,15,128 vs 5297,16,d9460db
+3-mer(64),A sınıf etkisi (Ath poz vs neg),,,0.2434,0.8193,63,128 vs 282,64,d9460db
+3-mer(64),"A2 sınıf etkisi (eşleştirilmiş neg, Set A SS)",,,0.2807,0.762,1,84 vs 291,64,d9460db
+3-mer(64),"A2 sınıf etkisi (eşleştirilmiş neg, kendi SS)",,,0.2812,0.7642,1,84 vs 291,64,d9460db
+3-mer(64),B motif dozu,1,0.0121,0.0484,0.2617,33,124,64,d9460db
+3-mer(64),B motif dozu,2,0.0243,0.0979,0.5175,33,124,64,d9460db
+3-mer(64),B motif dozu,4,0.0485,0.1901,1.0277,33,124,64,d9460db
+3-mer(64),B motif dozu,8,0.0971,0.382,2.0643,33,124,64,d9460db
+3-mer(64),B motif dozu,16,0.1942,0.7676,4.1265,33,124,64,d9460db
+3-mer(64),C tür etkisi (Ath poz vs ayçiçeği),,,0.3263,1.2983,55,128 vs 5297,64,d9460db

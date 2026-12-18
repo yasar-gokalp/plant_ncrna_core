@@ -125,3 +125,91 @@ $PY kill_tests/validation/v_crossspecies.py --species helianthus --v5 --v6
 $PY kill_tests/validation/v_crossspecies.py --panel            # V7
 for h in 1 2; do PYTHONHASHSEED=$h $PY kill_tests/validation/v_crossspecies.py --species helianthus --v5; done
 ```
+
+---
+
+## Değişiklik 12 (19 Aralık 2026, 01:00 — V5/V6/V7'nin HİÇBİRİ KOŞULMADAN ÖNCE)
+
+**Durumun kaydı.** Bu değişiklik, ön-kayıt commit'lendikten (`d9460db`) sonra ama V5, V6 veya V7'nin
+hiçbir koşusu yapılmadan önce yazıldı. Hiçbir türler-arası sonuç görülmedi; değişiklik bir sonuca
+bakılarak yapılmıyor. Yukarıdaki 3. bölüm ve 6. bölümün V5 satırı **silinmedi**; bu değişiklik
+onların yerine geçer ve ikisi de karşılaştırma için yerinde bırakıldı.
+
+**Gerekçe.** `score_fasta_kmer.py` küresel dinükleotid/3-mer frekansı ölçer; lokal bir motifi
+yalnızca kompozisyonu kaydırdığı ölçüde "görür". Dolayısıyla 3. bölümdeki geçme/kalma kriteri
+("en az bir f'de artışın alt %95 GA > 0") aracın kör olup olmadığını değil, yerleştirilen motifin
+kompozisyonu tesadüfen yeterince kaydırıp kaydırmadığını sınıyordu. Ölçek ölçülmeden bu kriterin
+"kalması" yorumlanamaz.
+
+**Ölçüm.** `kill_tests/validation/v_motif_scale.py` (commit `d9460db` ile koşuldu),
+çıktı `results/validation/v_motif_scale.csv` ve `v_motif_scale.md`. Birim: her özellik için
+|fark| / sınıf-içi birleşik SS; üç ölçüm de aynı paydaya (Ath Set A: 128 poz, 282 neg) bölünür.
+Birincil uzay **Dinük(16)**; 3-mer(64) CSV'de.
+
+| ölçüm | ortalama | en büyük | en çok kayan özellik |
+|---|---|---|---|
+| A — sınıf etkisi, eşleştirilmemiş negatif (128 vs 282) | 0,308 SD | 0,874 SD | TT |
+| **A2 — sınıf etkisi, eşleştirilmiş negatif, E0 (84 vs 291)** | **0,355 SD** | 0,866 SD | AC |
+| C — tür etkisi, Ath poz vs ayçiçeği (128 vs 5297) | 0,412 SD | 0,934 SD | TT |
+
+Motif dozu (aynı 124 pozitif, medyan 824 nt, motif `AATCGGGACA`, tohum 11):
+
+| kopya | kapsam | ortalama | A2'nin katı |
+|---|---|---|---|
+| 1 | %1,2 | 0,050 SD | 0,14× |
+| 2 | %2,4 | 0,101 SD | 0,28× |
+| 4 | %4,9 | 0,200 SD | 0,56× |
+| 8 | %9,7 | 0,399 SD | 1,12× |
+| 16 | %19,4 | 0,815 SD | 2,30× |
+
+Kayma kopya sayısında doğrusaldır (kopya ×2 → kayma ×2, beş noktada da).
+
+**Birincil referans çizgi: A2 = 0,355 SD.** Gerekçe: aracın görmesi beklenen şey, uzunluk/GC/bağlam
+karıştırıcıları dengelendikten sonra kalan kompozisyon farkıdır; eşleştirme Tool 1'in kendi
+negatif tanımıdır. A (0,308 SD) ikincil olarak raporlanır; ikisi arasındaki fark %15'tir, bu yüzden
+hangisinin seçildiği hükmü değiştirmez. Önceden yazılan öngörü: eşleştirmenin sınıf farkını
+*küçülteceği* bekleniyordu; ölçüm bunun tersini verdi (0,308 → 0,355) ve bu bekleyiş yanlıştı.
+
+**Yeni V5 tasarımı (3. bölümün yerine).** V5 artık bir geçme/kalma testi değil, bir
+**kalibrasyon eğrisidir**. Her koşulda iki şey ölçülür:
+(a) koşulun kompozisyonda yarattığı kayma (SD, yukarıdaki birimde),
+(b) artış = Konum(koşul) − Konum(taban), aynı sorgu seti ve aynı tohumla, eşleştirilmiş
+bootstrap (2000) ile; taban çizgiye göre ölçüm kuralı (Değişiklik 11) aynen geçerlidir.
+
+- **V5a — doz-yanıt:** kopya ∈ {1, 2, 4, 8, 16} × f ∈ {0,10; 0,25; 0,50}, `fx_common.planted_map`,
+  tohum 11. Not: `planted_map`'in `copies` varsayılanı 2'dir; her koşuda açıkça geçilir.
+- **V5b — kompozisyon spike'ı:** sorgu dizilerinin f kadarı, dinükleotid-karıştırılmış
+  (`fx_common.shuffled_map`, Altschul–Erickson, tohum 7) Arabidopsis pozitifleriyle değiştirilir.
+  Uzunluk sorgu dizisine ±%15 içinde eşlenir (`score_fasta_kmer.matched_mask` ile aynı tolerans);
+  tolerans içinde Ath pozitifi bulunamayan sorgu dizisi değiştirilmez ve **sayısı raporlanır**.
+  Karıştırma dizi kimliğini yok eder, kompozisyonu korur → sızıntı ya da homoloji olmaz.
+  V5b dinükleotid frekansını birebir koruduğu için **Dinük RF'in (birincil model) temiz pozitif
+  kontrolüdür**; 3-mer frekansını korumaz, bu yüzden 3-mer modelleri için yalnız yaklaşıktır.
+
+**Raporlanacak asıl sayı: TESPİT EDİLEN EN KÜÇÜK KAYMA** — artışın alt %95 GA'sının 0'ı aştığı
+en düşük kaymanın SD değeri. Referans çizgi 0,355 SD; eşik bu çizginin altında kalırsa araç
+gerçekçi büyüklükteki bir sınıf farkını görebiliyor demektir, üstünde kalırsa göremiyor demektir.
+
+**6. bölümün V5 satırının yerine geçen hüküm.** "V5 kalır → araç kör" satırı geçersizdir.
+Yerine: tespit edilen en küçük kayma raporlanır ve referans çizgiyle oranlanır. Hiçbir koşulda
+artış tespit edilemezse hüküm "araç bu türde 0,815 SD'ye (en yüksek denenen doz) kadar kör"
+olur — koşulsuz "kör" değil. V6 ve V7 her durumda koşulur; V5'in eşiği referans çizginin
+üstündeyse onların "sinyal yok" sonuçları "ölçülemez" diye raporlanır.
+
+**7. bölüme eklenen 6. sınır — pozitif kontrol yanlış yöne itiyor.** Yerleştirilen motifin en çok
+kaydırdığı özellik GG'dir (motif `AATCGGGACA`, GG iki kez); gerçek sınıf farkının en çok kaydırdığı
+özellik eşleştirilmemiş karşılaştırmada TT, eşleştirilmişte AC'dir. Yani V5a, büyüklük eşitlense
+bile kompozisyon uzayında sınıf farkından **başka bir eksende** sınama yapar; duyarlılığı yöne
+bağlıysa V5a onu yakalamaz. V5b bu sınırı giderir, çünkü enjekte edilen kompozisyon doğrudan
+Arabidopsis pozitiflerinindir. Bu nedenle V5b, V5a'nın tamamlayıcısıdır, alternatifi değil.
+
+**Bu değişiklikle geri çekilen sayılar.** 18–19 Aralık gecesi kodu kaydedilmemiş bir çalıştırmada
+üretilen şu altı sayı geri çekilmiştir ve bir daha kullanılmayacaktır: tek 10-mer kopyasının
+kaymasi 0,099 SD (en büyük 0,202 SD); Arabidopsis pozitif–negatif gerçek farkı 0,083 SD
+(en büyük 0,220 SD); doz tablosu 1/4/8/16 kopya → 0,099 / 0,331 / 0,594 / 1,042 SD; Arabidopsis
+pozitifleri ile ayçiçeği arasındaki fark 0,329 SD ve "tür etkisi sınıf etkisinin ~4 katı" yorumu.
+Gerekçe: `v_motif_scale.py` ile yeniden üretilmiyorlar. Kapsam yüzdeleri (%2,5 / %10,1 / %20,2 /
+%40,3) o çalıştırmadaki kopya etiketlerinin gerçek dozun yarısı olduğunu gösteriyor; etiket
+düzeltildikten sonra bile yalnız en düşük doz tutuyor (0,099 ↔ 0,101), 8 ve 16 kopyada değerler
+%17–27 düşük ve eğri alt-doğrusal, oysa ölçülen eğri doğrusal. Tür/sınıf oranı ~4 kat değil,
+**1,2 kattır** (0,412 / 0,355).

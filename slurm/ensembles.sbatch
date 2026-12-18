@@ -1,11 +1,10 @@
 #!/bin/bash
 #SBATCH -J pnc-ensembles
-#SBATCH -p <bölüm>                # `sinfo` ile listeleyin
-#SBATCH -A <hesap>                # TRUBA proje/hesap adınız
+# Bölüm (-p), hesap (-A), çekirdek (-c) ve süre (-t) burada SABİT DEĞİL: kuyruk kuralları
+# kullanıcıya ve kümeye göre değişir. Gönderirken slurm/qargs.sh doğrulayarak verir:
+#   sbatch $(slurm/qargs.sh cpu) slurm/ensembles.sbatch
 #SBATCH -N 1
-#SBATCH -c 8                      # topluluk/çekiliş başına bir iş; 3 topluluk için 3-8 yeterli
 #SBATCH --mem=16G
-#SBATCH -t 04:00:00
 #SBATCH -o logs/%x_%j.out
 # Eşleştirme stabilitesi ve v1/v2 toplulukları (kill test'lerin dayandığı yayımlanan sonuçlar).
 source slurm/env.sh

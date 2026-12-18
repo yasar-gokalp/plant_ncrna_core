@@ -35,3 +35,4 @@ cache/
 /matching_*_results.csv
 /negative_*_results.csv
 /cross_*_results.csv
+slurm/site.conf

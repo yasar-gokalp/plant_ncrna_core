@@ -1,10 +1,9 @@
 #!/bin/bash
 #SBATCH -J pnc-homology
-#SBATCH -p <bölüm>
-#SBATCH -A <hesap>
-#SBATCH -c 1
+# Bölüm (-p), hesap (-A), çekirdek (-c) ve süre (-t) burada SABİT DEĞİL: kuyruk kuralları
+# kullanıcıya ve kümeye göre değişir. Gönderirken slurm/qargs.sh doğrulayarak verir:
+#   sbatch $(slurm/qargs.sh debug) slurm/homology_full.sbatch
 #SBATCH --mem=12G                 # Araport11'in tamamı (~52 bin dizi) ~3.5 GB ölçüldü; pay bırakıldı
-#SBATCH -t 01:00:00
 #SBATCH -o logs/%x_%j.out
 # Tüm Araport11 transkriptlerinde homoloji grupları (büyük havuz kurulumunun ön adımı ve hız testi).
 source slurm/env.sh

@@ -1,11 +1,10 @@
 #!/bin/bash
 #SBATCH -J pnc-planted
-#SBATCH -p <bölüm>
-#SBATCH -A <hesap>
+# Bölüm (-p), hesap (-A), çekirdek (-c) ve süre (-t) burada SABİT DEĞİL: kuyruk kuralları
+# kullanıcıya ve kümeye göre değişir. Gönderirken slurm/qargs.sh doğrulayarak verir:
+#   sbatch $(slurm/qargs.sh debug) slurm/validation_array.sbatch
 #SBATCH -N 1
-#SBATCH -c 8
 #SBATCH --mem=8G
-#SBATCH -t 02:00:00
 #SBATCH --array=0-9               # 10 parça x REPS tekrar = toplam tekrar
 #SBATCH -o logs/%x_%A_%a.out
 # Bilerek kusur ekleme simülasyonu (v_planted) dizi işi olarak. Her parça kendi tekrar aralığını koşar;

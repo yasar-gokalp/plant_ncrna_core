@@ -1,0 +1,8 @@
+frac,n,n_all,nt,block,seconds,peak_gb,n_groups,fasta,status,wall_total_s,git_branch,git_commit,git_dirty
+0.2,10803,54013,17901533,1000,7.066,0.76,9131,data/raw/araport11_tx.fa,ok,7.5,v0.4.0-truba,e48ce1f,True
+0.35,18905,54013,31168834,1000,17.279,1.194,14639,data/raw/araport11_tx.fa,ok,17.8,v0.4.0-truba,e48ce1f,True
+0.5,27006,54013,44685544,1000,22.432,1.607,19293,data/raw/araport11_tx.fa,ok,22.9,v0.4.0-truba,e48ce1f,True
+0.7,37809,54013,62428971,1000,31.974,2.135,24703,data/raw/araport11_tx.fa,ok,32.4,v0.4.0-truba,e48ce1f,True
+1.0,54013,54013,89217827,1000,52.77,2.913,31319,data/raw/araport11_tx.fa,ok,53.2,v0.4.0-truba,e48ce1f,True
+1.0,54013,54013,89217827,250,50.335,2.433,31319,data/raw/araport11_tx.fa,ok,50.8,v0.4.0-truba,e48ce1f,True
+1.0,54013,54013,89217827,500,50.335,2.682,31319,data/raw/araport11_tx.fa,ok,50.8,v0.4.0-truba,e48ce1f,True

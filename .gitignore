@@ -36,3 +36,5 @@ cache/
 /negative_*_results.csv
 /cross_*_results.csv
 slurm/site.conf
+data/helianthus/
+.venv/

@@ -1,0 +1,3 @@
+tür,ensembl_dizin,sürüm,tip,url,dosya,bayt,sha256,tarih
+helianthus,helianthus_annuus,release-63,ncrna,https://ftp.ebi.ac.uk/ensemblgenomes/pub/plants/release-63/fasta/helianthus_annuus/ncrna/Helianthus_annuus.HanXRQr2.0-SUNRISE.ncrna.fa.gz,Helianthus_annuus.HanXRQr2.0-SUNRISE.ncrna.fa.gz,1404786,20a764ba8848573cce2009e59204daddccb4034fc5894d4e4015da1a3109fa12,2026-12-19
+helianthus,helianthus_annuus,release-63,cdna,https://ftp.ebi.ac.uk/ensemblgenomes/pub/plants/release-63/fasta/helianthus_annuus/cdna/Helianthus_annuus.HanXRQr2.0-SUNRISE.cdna.all.fa.gz,Helianthus_annuus.HanXRQr2.0-SUNRISE.cdna.all.fa.gz,32005230,bfeb99be778bdaee337c8bfbe76e1f51e78a492894cebdbdf27acc51a41eadf3,2026-12-19

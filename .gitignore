@@ -38,3 +38,4 @@ cache/
 slurm/site.conf
 data/helianthus/
 .venv/
+data/panel/

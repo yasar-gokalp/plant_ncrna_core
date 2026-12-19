@@ -213,3 +213,121 @@ Gerekçe: `v_motif_scale.py` ile yeniden üretilmiyorlar. Kapsam yüzdeleri (%2,
 düzeltildikten sonra bile yalnız en düşük doz tutuyor (0,099 ↔ 0,101), 8 ve 16 kopyada değerler
 %17–27 düşük ve eğri alt-doğrusal, oysa ölçülen eğri doğrusal. Tür/sınıf oranı ~4 kat değil,
 **1,2 kattır** (0,412 / 0,355).
+
+---
+
+## Değişiklik 13 (19 Aralık 2026, 01:15 — V5/V6/V7'nin HİÇBİRİ KOŞULMADAN ÖNCE)
+
+**Durumun kaydı.** V5, V6 ve V7'nin hiçbir gerçek koşusu yapılmadı. Yalnız `--smoke` ile bir duman
+testi koşuldu (tek tür, 300 dizi, kopya {1,16}, f {0,50}, bootstrap 200, normalize kapalı); çıktısı
+`results/validation/crossspecies_*_smoke.csv` içinde `smoke=True` ile ayrı tutulur, rapora girmez ve
+**hiçbir ölçütün belirlenmesinde kullanılmadı**. Bu değişiklik, duman testinin ortaya çıkardığı üç
+yapısal sorunu kapatır; hiçbir eşiği sonuca bakarak değiştirmez. Değişiklik 12 ve yukarıdaki
+3.–7. bölümler silinmedi.
+
+### Madde 1 — V5a: yerleştirme yuvası sınırı
+
+`fx_common.planted_map` kopyaları `motif_len*2` adımlı yuvalara yerleştirir; bu nedenle 16 kopya
+yaklaşık 311 nt'den kısa bir diziye sığmaz ve `numpy` hata verir. Sorgu türlerinin medyan uzunluğu
+Arabidopsis pozitiflerinden kısadır (ön-kayıt §7 madde 4), yani bu bir kenar durum değildir.
+
+**Kural:** hedef yerleştirme sayısı `round(f × N)` olarak korunur, ancak yerleştirme yalnız o kopya
+sayısı için yeterli yuvası olan dizilere yapılır. Her satırda `f_hedef`, `f_gerçekleşen` ve
+`yuvası_yetmeyen` raporlanır. Gerçekleşen doz hedeften sapabilir; yorum `f_gerçekleşen` üzerinden
+yapılır. Sessizce atlanan dizi yoktur.
+
+### Madde 2 — V5b: kaynak pozitifin kırpılması ve bağımsız karıştırma
+
+3. bölümün ve Değişiklik 12'nin V5b tanımı (`shuffled_map`, tohum 7, uzunluk ±%15 eşleme) iki
+sorun üretir: (a) Arabidopsis'te yalnız 128 pozitif vardır, f = 0,50'de binlerce ikame gerekir ve
+aynı karıştırılmış dizi defalarca yerine konarak sorgu setine **birebir yinelenen diziler** sokar;
+(b) tolerans dışında kalan sorgu dizileri hiç ikame edilmez.
+
+**Kural:** her ikame için kaynak Arabidopsis pozitifi `fx_common.dinuc_shuffle` ile **bağımsız**
+karıştırılır (tohum 7'den türetilmiş, ikame sırasına göre belirlenimci) ve sorgu dizisinin
+uzunluğuna **kırpılır**. Kaynak, hedeften uzun olanlar arasından döngüsel ve belirlenimci seçilir.
+Kırpma uzunluk eşleme ihtiyacını kaldırır; bağımsız karıştırma yinelenmeyi kaldırır.
+±%15 tolerans kuralı bu maddeyle yürürlükten kalkar.
+
+**Sınır:** tam dinükleotid karıştırma dinükleotid frekansını birebir korur; kırpılmış bir önek
+kompozisyonu yalnız **yaklaşık** korur (örnekleme gürültüsü kadar). V5b artık tam değil yaklaşık
+bir kompozisyon spike'ıdır. Raporlanan sütunlar: `f_gerçekleşen`, `kırpılamayan` (her Ath
+pozitifinden uzun sorgu dizileri), `farklı_kaynak_pozitifi`, `yinelenen_kopya`.
+
+### Madde 3 — V6'nın kapsamı: birincil model için tanım gereği sıfır
+
+Dinükleotid-korumalı karıştırma (Altschul–Erickson), tanımı gereği dizinin dinükleotid sayımlarını
+ve dolayısıyla GC'sini ve uzunluğunu **birebir** korur. `Dinük RF` yalnız dinükleotid frekans
+vektörünü, `len+GC RF` yalnız uzunluk ve GC'yi görür. Bu iki model için gerçek ve karıştırılmış
+dizinin girdisi özdeştir; V6 farkı ölçüm sonucu değil, bir özdeşliktir ve sıfırdır.
+
+**Kural:** V6 yalnız `3-mer SVM` ve `3-mer RF` için yorumlanır (3-mer frekansı karıştırmayla
+korunmaz). `Dinük RF` ve `len+GC RF` satırları hesaplanıp yazılır ama `yorumlanır = False` ile
+işaretlenir ve hükme girmez. 4. bölümdeki yorum tablosu bu iki model için geçersizdir.
+Bu özdeşlik her koşuda `crossspecies_v6_raw.csv`'nin `kayma_ort_SD` sütununda kayda geçer
+(Dinük uzayında tam olarak 0).
+
+**Sonuç:** V6'nın "araç o türde kompozisyon ötesi bir şey görüyor mu" sorusu, birincil model olan
+Dinük RF için **sorulamaz**. Bu soruyu yalnız 3-mer modelleri yanıtlayabilir. Ön-kayıt §4'ün
+"V6 bir geçme/kalma testi değildir; tanımlayıcıdır" ifadesi geçerliliğini korur.
+
+### Madde 4 — işaretli büyüklüğün ayrıca raporlanması (hüküm değişmez)
+
+V5'in geçme ölçütü, Değişiklik 12'de yazıldığı gibi **tek yönlü** kalır: artışın alt %95 güven
+sınırı > 0. Bu kural değiştirilmemiştir. Buna ek olarak her satırda `artış_mutlak` ve `işaret`
+sütunları raporlanır, böylece doza bağlı ama negatif yönlü bir tepki kayıtta görünür ve
+"tespit yok" ile "tepki yok" birbirinden ayırt edilebilir. Bu bir ölçüt değişikliği değil,
+raporlama eklemesidir; hüküm yalnız `tespit` sütununa göre verilir.
+
+### Madde 5 — V6: 4. bölümün yorum tablosu eksik
+
+4. bölümün tablosu iki durum tanımlar: `fark` alt %95 GA > 0, ve GA sıfırı kapsıyor. Üçüncü bir
+durum mümkündür ve tabloda yoktur: **farkın güven aralığının tamamı sıfırın altında** olması, yani
+aracın dinükleotid-karıştırılmış dizileri gerçeklerden daha sık "fonksiyonel" çağırması. Duman
+testinde bu durum görüldü (normalize kolunda `3-mer SVM`); duman testi sonuç değildir ve hiçbir
+eşiği belirlememiştir, ama tablonun eksikliğini gerçek koşudan önce ortaya çıkardı.
+
+**Kural (tabloya eklenen üçüncü satır):**
+
+| Sonuç | Anlamı |
+|---|---|
+| fark GA'sının tamamı < 0 | Araç o türde gerçek dizi düzenini "daha az fonksiyonel" olarak çağırıyor; kompozisyon ötesi yapı çağrı oranını DÜŞÜRÜYOR |
+
+Bu satır, 1. satırın simetrik tamamlayıcısıdır: eşiği veriye bakarak seçilmemiştir, yalnız zaten
+var olan kuralın işaret bakımından aynadaki halidir. 4. bölümün "V6 bir geçme/kalma testi değildir;
+tanımlayıcıdır" ifadesi geçerliliğini korur, dolayısıyla bu ekleme **hiçbir hükmü değiştirmez**.
+
+**V5 ile farkı, bilerek:** Değişiklik 13 madde 4'te V5'in tek yönlü geçme ölçütü korunmuştu, çünkü
+orası bir *hüküm* kuralıdır ve duman testinde negatif işaret görüldükten sonra iki yönlüye çevirmek
+sonuca bakıp ölçüt gevşetmek olurdu. V6'da ise hüküm yoktur; eklenen şey yalnız betimleyici bir
+tablonun eksik satırıdır. İki durumun farklı ele alınması bu ayrımdandır.
+
+### Ek kayıt
+
+- `--smoke` ve gerçek koşu, `.crossspecies_state.json` içinde aynı etiketleri kullanıyordu; gerçek
+  koşu duman testinde yapılmış koşulları sessizce atlardı. Etiketler `smoke|` önekiyle ayrıldı.
+- Panel verisi Ensembl Plants **release-63**'ten indirilmiştir; tür, URL, dosya adı, bayt ve SHA256
+  `results/validation/PROVENANCE.csv`'de kayıtlıdır. Ayçiçeği derlemesi `HanXRQr2.0-SUNRISE`, yani
+  daha önceki ayçiçeği koşularıyla aynı derlemedir.
+- Ön-kayıt §2 arka plan setine uzunluk sınırı koymaz; sorgu setine konan `>= 200 nt` filtresi arka
+  plana uygulanmaz. Arka plandaki 200 nt altı dizi sayısı her koşuda ekrana yazılır.
+
+### Düzeltme — Değişiklik 12'deki commit atfı yanlıştı
+
+Değişiklik 12, ölçümün "`kill_tests/validation/v_motif_scale.py` (commit `d9460db` ile koşuldu)"
+olduğunu yazıyor ve `results/validation/v_motif_scale.csv` her satırda `commit = d9460db` taşıyor.
+**Bu atıf yanlıştır:** betik koştuğu sırada henüz hiç commit'lenmemişti; `d9460db` onu içermez.
+Kodu `dbaf006` ile commit'lendi. Ölçülen sayılar değişmiyor, yalnız hangi commit'in o kodu
+içerdiği düzeliyor: **ölçümün kodu `dbaf006`'dadır.** Değişiklik 12'nin metni silinmedi.
+
+Sebep bir koddaki eksiklikti, insan hatası değil: damga `git diff --quiet HEAD -- '*.py'` ile
+hesaplanıyordu; bu komut yalnız **izlenen** dosyalardaki değişikliği görür, hiç izlenmeyen bir
+dosyayı görmez. Yeni bir betiğin ilk koşusu her zaman bu durumdadır, yani delik en çok tam da
+yeni ölçüm kodunda açıktı. Aynı mantık `kill_tests/_common.py`'nin `record()` fonksiyonundaydı,
+dolayısıyla `results/kill_tests/summary.csv`'deki damgalar da aynı deliği taşıyor.
+
+**Düzeltme:** damga tek kaynağa alındı (`_common.git_stamp`) ve izlenmeyen `.py` dosyası varsa
+`-untracked` son eki eklenir (`.gitignore`'daki dosyalar hariç). `tests/test_git_stamp.py`
+düzeltmeyi kırmızı-yeşil olarak kanıtlar: `test_untracked_py_is_flagged` düzeltmeden önce kalır.
+Bu değişiklik hiçbir ölçütü ve hiçbir ölçülen değeri etkilemez; yalnız sonuçların hangi koda ait
+olduğunu doğru yazar.

@@ -1,0 +1,9 @@
+tür,koşul,model,kayma_ort_SD,kayma_maks_SD,fark,alt,üst,kompozisyon_ötesi,yorumlanır,commit,smoke
+ayçiçeği,ham,len+GC RF,0.0,0.0,0.0,0.0,0.0,False,False,dbaf006-dirty-untracked,True
+ayçiçeği,ham,Dinük RF,0.0,0.0,0.0,0.0,0.0,False,False,dbaf006-dirty-untracked,True
+ayçiçeği,ham,3-mer SVM,0.0,0.0,-0.05690041886231591,-0.14651857857046344,0.024385893798135386,False,True,dbaf006-dirty-untracked,True
+ayçiçeği,ham,3-mer RF,0.0,0.0,0.04354686934491495,-0.010886717336228738,0.09825262395946442,False,True,dbaf006-dirty-untracked,True
+ayçiçeği,normalize,len+GC RF,0.0,0.0,0.0,0.0,0.0,False,False,dbaf006-dirty-untracked,True
+ayçiçeği,normalize,Dinük RF,0.0,0.0,0.0,0.0,0.0,False,False,dbaf006-dirty-untracked,True
+ayçiçeği,normalize,3-mer SVM,0.0,0.0,-0.12192946899067694,-0.24385893798135388,-0.007925415484393955,False,True,dbaf006-dirty-untracked,True
+ayçiçeği,normalize,3-mer RF,0.0,0.0,-0.032660152008686216,-0.11975389069851611,0.06532030401737243,False,True,dbaf006-dirty-untracked,True

@@ -43,7 +43,6 @@ sessizce atlanmaz.
 """
 import argparse
 import os
-import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -63,16 +62,8 @@ SPACES = ("Dinük(16)", "3-mer(64)")
 
 
 def commit_stamp():
-    """results satırına commit damgası; commitlenmemiş .py varsa -dirty (denetim bulgusu H4)."""
-    try:
-        h = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=C.ROOT, text=True,
-                                    stderr=subprocess.DEVNULL).strip()
-        if subprocess.run(["git", "diff", "--quiet", "HEAD", "--", "*.py"], cwd=C.ROOT,
-                          stderr=subprocess.DEVNULL).returncode != 0:
-            h += "-dirty"
-        return h
-    except Exception:
-        return "?"
+    """Damga tek kaynaktan: _common.git_stamp (izlenmeyen .py de yakalanır)."""
+    return C.git_stamp()
 
 
 def feats_of(seq_list):

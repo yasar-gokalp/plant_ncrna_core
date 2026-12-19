@@ -122,17 +122,35 @@ def containment(c, ki, kj):
     return max(c / max(1, len(ki)), c / max(1, len(kj)))
 
 
-def record(test, passed, detail):
+def git_stamp(root=None):
+    """Sonucu üreten koda işaret eden commit damgası (denetim bulgusu H4).
+
+    Son ek kuralları:
+      -dirty      : izlenen bir .py dosyasında commitlenmemiş değişiklik var
+      -untracked  : repoda hiç izlenmeyen (ve .gitignore'da olmayan) bir .py dosyası var
+
+    `-untracked` şart: `git diff HEAD` YALNIZ izlenen dosyaları görür, yeni eklenmiş bir betiği
+    görmez. O yüzden eski hali, kodu HEAD'de bulunmayan bir betiğin ürettiği sonucu "temiz"
+    damgalıyordu — yeni bir test betiğinin ilk koşusu her zaman bu durumdadır.
+    """
+    root = root or ROOT
     try:
-        commit = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, text=True,
+        commit = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=root, text=True,
                                          stderr=subprocess.DEVNULL).strip()
-        # Commitlenmemiş .py değişikliği varsa sonuç o commit'e ait değildir (denetim bulgusu H4): işaretle.
-        dirty = subprocess.run(["git", "diff", "--quiet", "HEAD", "--", "*.py"], cwd=ROOT,
-                               stderr=subprocess.DEVNULL).returncode != 0
-        if dirty:
+        if subprocess.run(["git", "diff", "--quiet", "HEAD", "--", "*.py"], cwd=root,
+                          stderr=subprocess.DEVNULL).returncode != 0:
             commit += "-dirty"
+        untracked = subprocess.check_output(["git", "ls-files", "--others", "--exclude-standard", "--", "*.py"],
+                                            cwd=root, text=True, stderr=subprocess.DEVNULL).strip()
+        if untracked:
+            commit += "-untracked"
+        return commit
     except Exception:
-        commit = "?"
+        return "?"
+
+
+def record(test, passed, detail):
+    commit = git_stamp()
     test = test if DESIGN == "v1" else f"[v2] {test}"
     row = pd.DataFrame([{"test": test, "sonuc": "GEÇTİ" if passed else "KALDI", "detay": detail,
                          "commit": commit, "zaman": datetime.datetime.now().isoformat(timespec="seconds")}])

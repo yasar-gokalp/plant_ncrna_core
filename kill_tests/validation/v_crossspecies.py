@@ -33,6 +33,7 @@ ve uzunluk toleransına girmeyen dizi SAYIYLA raporlanır; eksik girdide çıkı
   results/validation/.crossspecies_state.json          (kaldığı yerden devam)
 """
 import argparse
+import csv
 import datetime
 import hashlib
 import json
@@ -94,9 +95,62 @@ def die(msg):
     raise SystemExit(f"HATA: {msg}")
 
 
+def phseed():
+    """Satırın hangi PYTHONHASHSEED ile üretildiği; §2 belirlenimcilik kontrolü iki koşuyu
+    ancak bu sütunla ayırt edebilir."""
+    return os.environ.get("PYTHONHASHSEED", "(ayarsız)")
+
+
 def stamp():
     """Damga tek kaynaktan: _common.git_stamp (izlenmeyen .py de yakalanır)."""
     return C.git_stamp()
+
+
+def verify_determinism(paths):
+    """Ön-kayıt §2: iki PYTHONHASHSEED ile koşulan satırlar birebir aynı olmalı.
+    `phs` sütununa göre blokları ayırır ve tam eşitlik arar. Çıkış kodu uyuşmazlıkta sıfırdan farklı."""
+    key_cols = ("tür", "koşul", "test", "kopya", "f_hedef", "model")
+    bad = False
+    for path in paths:
+        if not os.path.exists(path):
+            continue
+        t = pd.read_csv(path)
+        if "phs" not in t.columns:
+            die(f"{path}: 'phs' sütunu yok; bu dosya PYTHONHASHSEED kaydı olmadan üretilmiş. "
+                f"Silin ve koşuyu baştan yapın.")
+        seeds = sorted(t["phs"].astype(str).unique())
+        if len(seeds) < 2:
+            print(f"{os.path.basename(path)}: tek PYTHONHASHSEED ({seeds}) — karşılaştırma yapılamaz.")
+            bad = True
+            continue
+        commits = sorted(t["commit"].astype(str).unique())
+        if len(commits) > 1:
+            print(f"{os.path.basename(path)}: UYARI farklı commit damgaları {commits}; "
+                  f"koşular aynı koddan değil.")
+        key = [c for c in key_cols if c in t.columns]
+        blocks = {}
+        for sd in seeds:
+            b = t[t["phs"].astype(str) == sd].drop(columns=["phs", "commit"])
+            blocks[sd] = b.sort_values(key).reset_index(drop=True)
+        base = blocks[seeds[0]]
+        for sd in seeds[1:]:
+            b = blocks[sd]
+            if base.shape != b.shape:
+                print(f"{os.path.basename(path)}: KALDI — {seeds[0]} {base.shape} satır, {sd} {b.shape}")
+                bad = True
+                continue
+            if base.equals(b):
+                print(f"{os.path.basename(path)}: GEÇTİ — {seeds[0]} ve {sd} birebir aynı "
+                      f"({len(base)} satır)")
+            else:
+                ne = (base != b) & ~(base.isna() & b.isna())
+                cols = [c for c in base.columns if ne[c].any()]
+                print(f"{os.path.basename(path)}: KALDI — {seeds[0]} ve {sd} farklı; "
+                      f"ayrışan sütunlar: {cols}")
+                bad = True
+    if bad:
+        raise SystemExit(1)
+    print("Belirlenimcilik doğrulandı (ön-kayıt §2).")
 
 
 def tag_prefix(smoke):
@@ -117,9 +171,25 @@ def save_state(st):
 
 
 def append_rows(path, rows):
+    """Satırları ekler; mevcut başlıkla sütun kümesi uyuşmuyorsa NET HATA verir.
+
+    Eski hali başlığı doğrulamadan eklerdi: betiğe yeni bir sütun eklendiğinde eski bir CSV'ye
+    eklenen satırlar başlıktan fazla alan taşıyor ve dosya sessizce bozuluyordu (başlık N alan,
+    satırlar N+1 alan). Sessiz bozulma yasak."""
     if not rows:
         return
     df = pd.DataFrame(rows)
+    if os.path.exists(path):
+        with open(path) as fh:
+            head = fh.readline().rstrip("\n")
+        old_cols = next(csv.reader([head])) if head else []
+        if list(df.columns) != old_cols:
+            eksik = [c for c in old_cols if c not in df.columns]
+            fazla = [c for c in df.columns if c not in old_cols]
+            die(f"{path}: sütunlar mevcut başlıkla uyuşmuyor, ekleme dosyayı bozardı.\n"
+                f"  dosyada olup yenide olmayan: {eksik or '(yok)'}\n"
+                f"  yenide olup dosyada olmayan: {fazla or '(yok)'}\n"
+                f"  Çözüm: dosyayı silin ya da taşıyın, koşuyu baştan yapın.")
     df.to_csv(path, mode="a", header=not os.path.exists(path), index=False)
 
 
@@ -358,7 +428,7 @@ def run_species(key, sc, args, st, rows_v5, rows_v6, rows_v7, smoke):
     if len(q) < MIN_SEQS:
         print(f"[{tr}] PANELDEN ÇIKARILDI: {MIN_LEN} nt üstü {len(q)} dizi (< {MIN_SEQS}).", flush=True)
         rows_v7.append({"tür": tr, "durum": f"panelden çıkarıldı: {len(q)} dizi < {MIN_SEQS}",
-                        "model": "", "koşul": "", "commit": stamp(), "smoke": smoke})
+                        "model": "", "koşul": "", "commit": stamp(), "phs": phseed(), "smoke": smoke})
         return
     ids = sorted(q)
     if smoke and len(ids) > 300:
@@ -401,7 +471,7 @@ def run_species(key, sc, args, st, rows_v5, rows_v6, rows_v7, smoke):
             "örtüşen_dizi": int(known.sum()), "dizi_sayısı": len(ids),
             "medyan_uzunluk": float(np.median(F_base["len+GC"][:, 0])),
             "ortalama_GC": float(F_base["len+GC"][:, 1].mean()),
-            "FPR": sc.fpr[n], "Sens": sc.sens[n], "commit": stamp(), "smoke": smoke})
+            "FPR": sc.fpr[n], "Sens": sc.sens[n], "commit": stamp(), "phs": phseed(), "smoke": smoke})
 
     reps = 200 if smoke else BOOT
     copies_list = (1, 16) if smoke else COPIES
@@ -418,7 +488,7 @@ def run_species(key, sc, args, st, rows_v5, rows_v6, rows_v7, smoke):
                 if planted is None:
                     rows_v5.append({"tür": tr, "koşul": mode, "test": "V5a", "kopya": cp, "f_hedef": f,
                                     "f_gerçekleşen": 0.0, "yuvası_yetmeyen": n_short, "motif": "",
-                                    "not": "hiçbir dizide yeterli yuva yok", "commit": stamp(), "smoke": smoke})
+                                    "not": "hiçbir dizide yeterli yuva yok", "commit": stamp(), "phs": phseed(), "smoke": smoke})
                     st["done"].append(tag); save_state(st); continue
                 cc, F_c = sc.calls([planted[t] for t in ids], qbg)
                 sm, sx = comp_shift(F_c, F_base, sc.sd_pooled)
@@ -433,7 +503,7 @@ def run_species(key, sc, args, st, rows_v5, rows_v6, rows_v7, smoke):
                                     "işaret": int(np.sign(inc)) if not np.isnan(inc) else 0,
                                     "alt": lo, "üst": hi,
                                     "tespit": bool(lo > 0) if not np.isnan(lo) else False,
-                                    "commit": stamp(), "smoke": smoke})
+                                    "commit": stamp(), "phs": phseed(), "smoke": smoke})
                 st["done"].append(tag); save_state(st)
                 pinc = next(r["artış"] for r in reversed(rows_v5) if r.get("model") == PRIMARY_MODEL)
                 print(f"  V5a c={cp} f={f}: kayma {sm:.3f} SD | f_ger {f_real:.2f} | "
@@ -458,7 +528,7 @@ def run_species(key, sc, args, st, rows_v5, rows_v6, rows_v7, smoke):
                                 "işaret": int(np.sign(inc)) if not np.isnan(inc) else 0,
                                 "alt": lo, "üst": hi,
                                 "tespit": bool(lo > 0) if not np.isnan(lo) else False,
-                                "commit": stamp(), "smoke": smoke})
+                                "commit": stamp(), "phs": phseed(), "smoke": smoke})
             st["done"].append(tag); save_state(st)
             print(f"  V5b f={f}: kayma {sm:.3f} SD | f_ger {f_real:.2f} | kırpılamayan {unmatched} | "
                   f"farklı kaynak {n_distinct} | yinelenen {n_dup}", flush=True)
@@ -477,7 +547,7 @@ def run_species(key, sc, args, st, rows_v5, rows_v6, rows_v7, smoke):
                                 "kayma_maks_SD": round(sx, 4), "fark": inc, "alt": lo, "üst": hi,
                                 "kompozisyon_ötesi": bool(lo > 0) if not np.isnan(lo) else False,
                                 "yorumlanır": n in V6_INTERPRETABLE,
-                                "commit": stamp(), "smoke": smoke})
+                                "commit": stamp(), "phs": phseed(), "smoke": smoke})
             st["done"].append(tag); save_state(st)
             print(f"  V6: kayma {sm:.3f} SD (Dinük'te tanım gereği 0) | yorumlanan modeller:", flush=True)
             for n in V6_INTERPRETABLE:
@@ -502,9 +572,19 @@ def main():
                     help="yerel duman testi: tek tür, 300 dizi, kopya {1,16}, f {0,50}, bootstrap 200, "
                          "normalize kapalı; çıktı *_smoke.csv ve smoke=True")
     ap.add_argument("--reset", action="store_true", help="ilerleme durumunu sıfırla")
+    ap.add_argument("--verify-determinism", action="store_true",
+                    help="mevcut CSV'leri phs sütununa göre karşılaştır (ön-kayıt §2); "
+                         "uyuşmazlıkta sıfırdan farklı çıkış kodu")
+    ap.add_argument("--no-resume", action="store_true",
+                    help="mevcut ilerleme durumunu YOK SAY ve tüm koşulları yeniden koş (ön-kayıt §2 "
+                         "belirlenimcilik kontrolü: iki PYTHONHASHSEED ile aynı koşullar koşulmalı). "
+                         "Durum yine yazılır, böylece çökme halinde devam edilebilir.")
     a = ap.parse_args()
 
     os.makedirs(OUT, exist_ok=True)
+    if a.verify_determinism:
+        verify_determinism([os.path.join(OUT, f"crossspecies_{k}_raw.csv") for k in ("v5", "v6", "v7")])
+        return
     if a.reset and os.path.exists(STATE):
         os.remove(STATE)
 
@@ -546,7 +626,9 @@ def main():
     p5 = os.path.join(OUT, f"crossspecies_v5_raw{sfx}.csv")
     p6 = os.path.join(OUT, f"crossspecies_v6_raw{sfx}.csv")
     p7 = os.path.join(OUT, f"crossspecies_v7_raw{sfx}.csv")
-    st = load_state()
+    st = {"done": []} if a.no_resume else load_state()
+    if a.no_resume:
+        save_state(st)
     modes = modes_sel
     print(f"commit {stamp()} | PYTHONHASHSEED={os.environ.get('PYTHONHASHSEED', '(ayarsız)')} | "
           f"türler: {', '.join(keys)} | "

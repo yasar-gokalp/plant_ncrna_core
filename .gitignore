@@ -39,3 +39,4 @@ slurm/site.conf
 data/helianthus/
 .venv/
 data/panel/
+results/validation/.crossspecies_state.json

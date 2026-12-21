@@ -16,6 +16,7 @@ Savunma notları (beklenen itirazlar ve cevapları): [`docs/DEFENSE_NOTES.md`](D
 | 5 | Eşleştirmediğin özellik kısayola dönüşüyor: her negatif tanımı bir kısayol açıyor | **Yeni, ayakta** |
 | 6 | Bilinen karıştırıcıların üstüne dizi kompozisyonu sinyali bu veriyle gösterilemiyor | **Yeni, ayakta (yokluk kanıtı değil)** |
 | — | Biber transkriptomunda aday lncRNA sıralaması önerisi | **Geri çekildi** |
+| — | 4 katmanlı filtre mimarisi, 241/189 ve 38 aday sayıları, %95,2 korunma | **Geri çekildi** (repoda kodu yok) |
 
 ---
 
@@ -159,6 +160,38 @@ Savunma notları (beklenen itirazlar ve cevapları): [`docs/DEFENSE_NOTES.md`](D
 | B2 BLAST paralog | Geçti | 6 homolog çift; çıkarınca düşüş 0,001 |
 | B3 sorgu–pozitif örtüşmesi | Geçti | 4 türde 0 |
 | B6 yinelenen dizi | Geçti | 410 dizide 0 |
+
+## Kodu olmayan sayılar — GERİ ÇEKİLDİ (19 Aralık 2026)
+
+Bu belgenin başındaki kural — *her sayı bir betiğe, bir sonuç dosyasına ve bir commit'e bağlıdır* —
+aşağıdaki sayılar için sağlanmıyordu. Bir özet notunda yazılmışlardı; üretecek kod repoda yok,
+dolayısıyla yeniden üretilemiyorlar.
+
+| Geri çekilen sayı | Durum |
+|---|---|
+| 4 katmanlı filtre mimarisi | Repoda uygulaması yok |
+| 241 / 189 aday sayıları | Üreten betik repoda yok |
+| 38 aday | Üreten betik repoda yok |
+| %95,2 korunma | Üreten betik repoda yok |
+
+**Bunlar rapora, maile, sunuma ve yayına girmez.** Yeniden kullanılmaları ancak üreten kod repoya
+commit'lenir ve sonuç dosyasıyla birlikte koşulursa mümkündür; o durumda yeni sayılar olarak,
+yeni commit damgasıyla girerler.
+
+Bağımsız denetim (D. Sarel, 15 Aralık 2026) aynı sayıların kodunu repoda bulamadığını bildirdi;
+bu bölüm o bulgunun kaydıdır. Aynı denetimin işaret ettiği **biber soğuk aşaması da hâlâ repoda
+değildir** ve bu nedenle o aşamaya dayanan hiçbir sayı kullanılmamaktadır.
+
+Ayrıca 18–19 Aralık 2026 gecesi kodu kaydedilmemiş bir çalıştırmada üretilen altı kompozisyon-kayması
+sayısı da geri çekilmiştir; gerekçeleri `docs/CROSS_SPECIES_VALIDATION.md`, Değişiklik 12'dedir.
+
+**Kök sebep ve düzeltme.** Bu sınıfın tekrar oluşmasına açık bir kapı vardı: sonuçları damgalayan
+`kill_tests/_common.py:record()`, commit'in "kirli" olup olmadığını `git diff --quiet HEAD -- '*.py'`
+ile ölçüyordu. Bu komut yalnız **izlenen** dosyalardaki değişikliği görür; hiç commit'lenmemiş yeni
+bir betiği görmez. Yani yeni bir betiğin ilk koşusu, o betiği içermeyen bir commit'in kimliğiyle
+"temiz" damgalanıyordu — `results/kill_tests/summary.csv`'deki eski damgalar bu kusuru taşır ve
+geriye dönük düzeltilemez. Damga tek kaynağa alındı (`_common.git_stamp`) ve izlenmeyen `.py` varsa
+`-untracked` son eki ekleniyor; kırmızı-yeşil kanıtı `tests/test_git_stamp.py`.
 
 ## Açık sınırlılıklar (tüm iddialar için)
 

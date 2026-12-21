@@ -41,6 +41,7 @@ import os
 import random
 import re
 import sys
+import time
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -62,15 +63,23 @@ FTP = "https://ftp.ebi.ac.uk/ensemblgenomes/pub/plants"
 UA = "plant_ncrna_core/0.4 (academic validation; contact via GitHub yasar-gokalp/plant_ncrna_core)"
 
 # Ön-kayıt §5 paneli. anahtar -> (Ensembl Plants dizin adı, Türkçe ad)
+# anahtar -> (binom ad, yedek dizin adı, Türkçe ad). Dizin adı release'e göre DEĞİŞİR
+# (release-63'te domates `solanum_lycopersicum_gca000188115v5cm`), bu yüzden gerçek ad
+# species_EnsemblPlants.txt'ten çözülür; yedek yalnız o dosya okunamazsa kullanılır.
 SPECIES = {
-    "helianthus": ("helianthus_annuus", "ayçiçeği"),
-    "oryza": ("oryza_sativa", "pirinç"),
-    "zea": ("zea_mays", "mısır"),
-    "solanum": ("solanum_lycopersicum", "domates"),
-    "capsicum": ("capsicum_annuum", "biber"),
-    "glycine": ("glycine_max", "soya"),
-    "populus": ("populus_trichocarpa", "kavak"),
+    "helianthus": ("Helianthus annuus", "helianthus_annuus", "ayçiçeği"),
+    "oryza": ("Oryza sativa", "oryza_sativa", "pirinç"),
+    "zea": ("Zea mays", "zea_mays", "mısır"),
+    "solanum": ("Solanum lycopersicum", "solanum_lycopersicum", "domates"),
+    "capsicum": ("Capsicum annuum", "capsicum_annuum", "biber"),
+    "glycine": ("Glycine max", "glycine_max", "soya"),
+    "populus": ("Populus trichocarpa", "populus_trichocarpa", "kavak"),
 }
+_ENS_DIRS = {}          # release -> {binom: dizin}
+
+
+class SpeciesUnavailable(Exception):
+    """Tür Ensembl Plants'ta yok ya da ncRNA seti yok (ön-kayıt §5: adıyla ve gerekçesiyle çıkarılır)."""
 MODELS = {"len+GC RF": "len+GC", "Dinük RF": "Dinük(16)", "3-mer SVM": "3-mer(64)", "3-mer RF": "3-mer(64)"}
 PRIMARY_MODEL = "Dinük RF"
 PRIMARY_SPACE = "Dinük(16)"
@@ -104,6 +113,37 @@ def phseed():
 def stamp():
     """Damga tek kaynaktan: _common.git_stamp (izlenmeyen .py de yakalanır)."""
     return C.git_stamp()
+
+
+def leak_mask_cached(key, base_seqs, sc, use_cache=True):
+    """R.leaked_mask iki kez çağrılır (tüm pozitifler + Ath) ve sorgu x eğitim çiftlerinin hepsinde
+    k-mer kümesi kesişimi yapar; maliyet mod ve PYTHONHASHSEED'den bağımsızdır.
+    Sonuç yalnız dizilere bağlı: RNG yok, küme sıralamasından etkilenmez (max değişmez).
+    Bu yüzden diske önbelleklenir ve ikinci mod ile ikinci seed koşusunda yeniden hesaplanmaz.
+    --no-cache ile zorla yeniden hesaplanır."""
+    h = hashlib.sha256()
+    for x in base_seqs:
+        h.update(x.encode()); h.update(b"\x00")
+    h.update(b"|TRAIN|")
+    for x in list(sc.all_pos_seqs) + list(sc.ath_seqs):
+        h.update(x.encode()); h.update(b"\x00")
+    cdir = os.path.join(C.ROOT, "cache")
+    os.makedirs(cdir, exist_ok=True)
+    cpath = os.path.join(cdir, f"leak_{key}_{h.hexdigest()[:16]}.npy")
+    if use_cache and os.path.exists(cpath):
+        m = np.load(cpath)
+        if len(m) == len(base_seqs):
+            print(f"  sızıntı maskesi önbellekten: {os.path.basename(cpath)}", flush=True)
+            return m
+        print(f"  UYARI önbellek boyu uyuşmadı ({len(m)} != {len(base_seqs)}), yeniden hesaplanıyor",
+              flush=True)
+    print(f"  sızıntı maskesi hesaplanıyor ({len(base_seqs)} sorgu x "
+          f"{len(sc.all_pos_seqs) + len(sc.ath_seqs)} eğitim dizisi)...", flush=True)
+    t0 = time.time()
+    m = R.leaked_mask(base_seqs, sc.all_pos_seqs) | R.leaked_mask(base_seqs, sc.ath_seqs)
+    print(f"  sızıntı maskesi bitti: {time.time() - t0:.0f} s", flush=True)
+    np.save(cpath, m)
+    return m
 
 
 def verify_determinism(paths):
@@ -228,6 +268,34 @@ def resolve_release(spec):
     return nums[-1]
 
 
+def resolve_ens_dir(release, key):
+    """Dizin adını release'in species_EnsemblPlants.txt dosyasından çözer; okunamazsa yedeğe düşer."""
+    binom, fallback, tr = SPECIES[key]
+    if release not in _ENS_DIRS:
+        try:
+            txt = http_get(f"{FTP}/release-{release}/species_EnsemblPlants.txt", timeout=120)
+            m = {}
+            for ln in txt.splitlines():
+                f = ln.split("\t")
+                if len(f) >= 2 and f[0] and not f[0].startswith("#"):
+                    m[f[0].strip()] = f[1].strip()
+            _ENS_DIRS[release] = m
+        except Exception as e:
+            print(f"  UYARI tür listesi okunamadı ({type(e).__name__}: {e}); yedek dizin adları kullanılacak.")
+            _ENS_DIRS[release] = {}
+    m = _ENS_DIRS[release]
+    if binom in m:
+        return m[binom]
+    hits = sorted({d for n, d in m.items() if n == binom or n.startswith(binom + " ")})
+    if len(hits) == 1:
+        return hits[0]
+    if len(hits) > 1:
+        raise SpeciesUnavailable(f"release-{release} tür listesinde '{binom}' için birden çok dizin: {hits}")
+    if m:
+        raise SpeciesUnavailable(f"release-{release} tür listesinde '{binom}' yok")
+    return fallback
+
+
 def find_remote_file(release, ens_dir, kind, suffix):
     """Dosya adını dizinin CHECKSUMS dosyasından çözer; bulamazsa HTML indeksine düşer."""
     base = f"{FTP}/release-{release}/fasta/{ens_dir}/{kind}"
@@ -238,44 +306,86 @@ def find_remote_file(release, ens_dir, kind, suffix):
         try:
             names = re.findall(r'href="([^"?/][^"]*\.fa\.gz)"', http_get(base + "/"))
         except Exception as e:
-            die(f"{ens_dir}/{kind}: dizin okunamadı ({base}/CHECKSUMS ve {base}/). "
-                f"{type(e).__name__}: {e}")
+            raise SpeciesUnavailable(
+                f"{ens_dir}/{kind} dizini okunamadı ({type(e).__name__}: {e}); "
+                f"bu derlemede {kind} FASTA'sı yok görünüyor") from None
     hits = sorted(n for n in names if n.endswith(suffix) and "abinitio" not in n)
     if not hits:
-        die(f"{ens_dir}/{kind}: '{suffix}' ile biten dosya yok. Bakılan: {base}/CHECKSUMS. "
-            f"Görülen adlar: {names[:8]}")
+        raise SpeciesUnavailable(f"{ens_dir}/{kind}: '{suffix}' ile biten dosya yok "
+                                 f"(görülen: {names[:5]})")
     return base + "/" + hits[0], hits[0]
 
 
+def _stream_download(url, dest, resume):
+    import shutil
+    have = os.path.getsize(dest) if (resume and os.path.exists(dest)) else 0
+    headers = {"User-Agent": UA}
+    if have:
+        headers["Range"] = f"bytes={have}-"
+    req = urllib.request.Request(url, headers=headers)
+    with urllib.request.urlopen(req, timeout=300) as r:
+        mode = "ab" if (have and getattr(r, "status", 200) == 206) else "wb"
+        with open(dest, mode) as fh:
+            shutil.copyfileobj(r, fh, 1024 * 1024)
+    return os.path.getsize(dest)
+
+
+def gunzip_to(src_gz, dest_fa):
+    """gz'yi akıtarak açar; kesik veride hata verir. Açılmış baytları döner."""
+    import gzip
+    import shutil
+    with gzip.open(src_gz, "rb") as fin, open(dest_fa, "wb") as fout:
+        shutil.copyfileobj(fin, fout, 1024 * 1024)
+    return os.path.getsize(dest_fa)
+
+
+def download_and_unpack(url, gz, dest_fa, tries=3):
+    """İndirir VE açar; bütünlük kontrolü (gzip akıtma) denemenin İÇİNDE.
+    Kopmada önce Range ile devam denenir; gzip bozuksa dosya silinip baştan indirilir —
+    kesik bir kalıntıya Range ile eklemek bozuk dosya üretir, bu yüzden ayrımı kod yapar."""
+    last = None
+    for k in range(1, tries + 1):
+        try:
+            nbytes = _stream_download(url, gz, resume=(k > 1 and last is not None
+                                                       and not isinstance(last, (EOFError, OSError))))
+            gunzip_to(gz, dest_fa)                 # bütünlük kontrolü burada
+            return nbytes
+        except Exception as e:
+            last = e
+            got = os.path.getsize(gz) if os.path.exists(gz) else 0
+            print(f"    deneme {k}/{tries} başarısız ({type(e).__name__}: {e}); {got} bayt", flush=True)
+            if isinstance(e, (EOFError, OSError)) and os.path.exists(gz):
+                os.remove(gz)                      # bozuk arşiv: baştan indir
+                print("    bozuk arşiv silindi, baştan indirilecek", flush=True)
+    raise SpeciesUnavailable(f"{url}: {tries} denemede indirilemedi ({type(last).__name__}: {last})")
+
+
 def fetch_species(key, release, prov_rows):
-    ens_dir, tr = SPECIES[key]
+    """Bir türün ncRNA ve cDNA setini indirir. Tür ya da set yoksa SpeciesUnavailable yükseltir;
+    bu, ön-kayıt §5'in 'adıyla ve gerekçesiyle panelden çıkarılır' durumudur."""
+    binom, _fallback, tr = SPECIES[key]
+    ens_dir = resolve_ens_dir(release, key)
     d = os.path.join(PANEL_DIR, key)
     os.makedirs(d, exist_ok=True)
-    import gzip
     for kind, suffix, dest in (("ncrna", "ncrna.fa.gz", ncrna_path(key)),
                                ("cdna", "cdna.all.fa.gz", None)):
         url, name = find_remote_file(release, ens_dir, kind, suffix)
         gz = os.path.join(d, name)
         print(f"  [{tr}] {kind}: {url}", flush=True)
-        raw = http_get(url, binary=True, timeout=1800)
-        with open(gz, "wb") as fh:
-            fh.write(raw)
-        sha = hashlib.sha256(raw).hexdigest()
+        tmp = os.path.join(d, "_cdna_tmp.fa")
+        out_fa = dest if dest else tmp
+        nbytes = download_and_unpack(url, gz, out_fa)
+        with open(gz, "rb") as fh:
+            sha = hashlib.sha256(fh.read()).hexdigest()
         prov_rows.append({"tür": key, "ensembl_dizin": ens_dir, "sürüm": f"release-{release}",
-                          "tip": kind, "url": url, "dosya": name, "bayt": len(raw),
+                          "tip": kind, "url": url, "dosya": name, "bayt": nbytes,
                           "sha256": sha, "tarih": datetime.date.today().isoformat()})
-        text = gzip.decompress(raw).decode("utf-8", "replace")
-        if dest:                                   # ncRNA: olduğu gibi aç
-            with open(dest, "w") as fh:
-                fh.write(text)
-        else:                                      # cDNA: 2000 dizilik arka plan örneği, tam dosya silinir
-            tmp = os.path.join(d, "_cdna_tmp.fa")
-            with open(tmp, "w") as fh:
-                fh.write(text)
+        if not dest:                               # cDNA: 2000 dizilik arka plan, tam dosya silinir
             seqs = R.read_fasta(tmp)
             ids = sorted(seqs)
             if len(ids) < BG_N:
-                die(f"{tr}: cDNA'da {len(ids)} dizi var, arka plan için {BG_N} gerekli.")
+                os.remove(tmp); os.remove(gz)
+                raise SpeciesUnavailable(f"cDNA'da {len(ids)} dizi var, arka plan için {BG_N} gerekli")
             pick = np.random.default_rng(BG_SEED).choice(len(ids), BG_N, replace=False)
             with open(bg_path(key), "w") as fh:
                 for i in sorted(pick):
@@ -286,14 +396,26 @@ def fetch_species(key, release, prov_rows):
 
 
 def do_fetch(keys, release_spec):
+    """Her türü ayrı dener: biri yoksa diğerleri yine iner. Eksikler sonunda ADIYLA ve GEREKÇESİYLE
+    listelenir ve çıkış kodu sıfırdan farklı olur (sessiz eksik yok)."""
     release = resolve_release(release_spec)
     print(f"Ensembl Plants release-{release} (çözümlendi: '{release_spec}')")
-    prov_rows = []
+    prov_rows, failed = [], []
     for k in keys:
-        fetch_species(k, release, prov_rows)
+        try:
+            fetch_species(k, release, prov_rows)
+        except SpeciesUnavailable as e:
+            tr = SPECIES[k][2]
+            print(f"  [{tr}] ALINAMADI: {e}", flush=True)
+            failed.append((k, tr, str(e)))
     os.makedirs(OUT, exist_ok=True)
     append_rows(PROV, prov_rows)
     print(f"\nKaynak kaydı: {PROV}")
+    if failed:
+        print("\nAlınamayan türler (ön-kayıt §5: panelden adıyla ve gerekçesiyle çıkarılır):")
+        for k, tr, why in failed:
+            print(f"  - {tr} ({k}): {why}")
+        raise SystemExit(1)
 
 
 # ----------------------------------------------------------------- skorlayıcı
@@ -420,10 +542,27 @@ def comp_shift(F_cond, F_base, sd):
 
 # ----------------------------------------------------------------- tür koşusu
 def run_species(key, sc, args, st, rows_v5, rows_v6, rows_v7, smoke):
-    ens_dir, tr = SPECIES[key]
+    tr = SPECIES[key][2]
     fa = ncrna_path(key)
     if not os.path.exists(fa):
-        die(f"{tr}: ncRNA FASTA yok: {fa}. Önce --fetch koşun; bu betik eksik dosyayı atlamaz.")
+        # PROVENANCE kaydı varsa dosya olmalı -> gerçek hata. Kaydı yoksa tür hiç indirilememiştir
+        # -> ön-kayıt §5: adıyla ve gerekçesiyle panelden çıkarılır, koşu durmaz.
+        fetched = False
+        if os.path.exists(PROV):
+            try:
+                pv = pd.read_csv(PROV)
+                fetched = bool((pv["tür"].astype(str) == key).any())
+            except Exception:
+                fetched = False
+        if fetched:
+            die(f"{tr}: PROVENANCE.csv bu türü indirilmiş gösteriyor ama ncRNA FASTA'sı yok: {fa}. "
+                f"Dosya silinmiş ya da taşınmış olabilir.")
+        print(f"[{tr}] PANELDEN ÇIKARILDI: ncRNA seti indirilemedi "
+              f"(Ensembl Plants release'inde yok ya da --fetch başarısız oldu).", flush=True)
+        rows_v7.append({"tür": tr,
+                        "durum": "panelden çıkarıldı: ncRNA seti Ensembl Plants'ta yok ya da indirilemedi",
+                        "model": "", "koşul": "", "commit": stamp(), "phs": phseed(), "smoke": smoke})
+        return
     q = {t: s for t, s in R.read_fasta(fa).items() if len(s) >= MIN_LEN}
     if len(q) < MIN_SEQS:
         print(f"[{tr}] PANELDEN ÇIKARILDI: {MIN_LEN} nt üstü {len(q)} dizi (< {MIN_SEQS}).", flush=True)
@@ -450,7 +589,7 @@ def run_species(key, sc, args, st, rows_v5, rows_v6, rows_v7, smoke):
     base_calls, F_base = sc.calls(base_seqs, qbg)
 
     # keep / mm / GC çeyrekleri DOKUNULMAMIŞ sorgudan bir kez (karar 1) — tüm koşullarda sabit
-    known = R.leaked_mask(base_seqs, sc.all_pos_seqs) | R.leaked_mask(base_seqs, sc.ath_seqs)
+    known = leak_mask_cached(key, base_seqs, sc, use_cache=not args.no_cache)
     keep = ~known
     if keep.sum() == 0:
         die(f"{tr}: tüm sorgu dizileri eğitim setiyle örtüşüyor; karşılaştırılacak dizi kalmadı.")
@@ -560,10 +699,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--fetch", action="store_true", help="Ensembl Plants'tan panel verisini indir")
     ap.add_argument("--release", default="auto", help="auto (en yüksek release-NN) veya numara")
-    ap.add_argument("--species", default=None, help=f"tek tür: {', '.join(SPECIES)}")
+    ap.add_argument("--species", default=None,
+                    help=f"tür ya da virgülle ayrılmış türler: {', '.join(SPECIES)}")
     ap.add_argument("--panel", action="store_true", help="V7: panelin tamamı, ham + normalize")
     ap.add_argument("--v5", action="store_true")
     ap.add_argument("--v6", action="store_true")
+    ap.add_argument("--v7", action="store_true",
+                    help="yalnız V7 betimleyici satırları (--panel bunu zaten kapsar); "
+                         "tür alt kümesinde V7 koşmak için")
+    ap.add_argument("--no-cache", action="store_true",
+                    help="sızıntı maskesi önbelleğini yok say, yeniden hesapla")
     ap.add_argument("--modes", default=None,
                     help="ham | normalize | ham,normalize — hangi skorlama koşullarının koşulacağı. "
                          "Varsayılan: --panel için 'ham,normalize' (ön-kayıt §5), tekil tür ve "
@@ -590,14 +735,22 @@ def main():
 
     keys = list(SPECIES) if (a.panel or (a.fetch and not a.species)) else None
     if a.species:
-        if a.species not in SPECIES:
-            die(f"bilinmeyen tür '{a.species}'. Panel: {', '.join(SPECIES)}")
-        keys = [a.species]
+        want, seen = [], set()
+        for sp in (x.strip() for x in a.species.split(",")):
+            if not sp:
+                continue
+            if sp not in SPECIES:
+                die(f"bilinmeyen tür '{sp}'. Panel: {', '.join(SPECIES)}")
+            if sp not in seen:
+                seen.add(sp); want.append(sp)
+        if not want:
+            die("--species boş verildi.")
+        keys = want
     if a.smoke and not keys:
         keys = ["helianthus"]
     if a.fetch:
         do_fetch(keys or list(SPECIES), a.release)
-        if not (a.v5 or a.v6 or a.panel):
+        if not (a.v5 or a.v6 or a.v7 or a.panel):
             return
     if not keys:
         die("--species, --panel ya da --smoke verin.")
@@ -619,8 +772,8 @@ def main():
         modes_sel = [False, True] if a.panel else [False]
     if a.panel and not (a.v5 or a.v6):
         pass                                   # V7 yalnız betimleyici: V5/V6 istenmediyse koşmaz
-    if not (a.v5 or a.v6 or a.panel):
-        die("--v5, --v6 ya da --panel verin.")
+    if not (a.v5 or a.v6 or a.v7 or a.panel):
+        die("--v5, --v6, --v7 ya da --panel verin.")
 
     sfx = "_smoke" if a.smoke else ""
     p5 = os.path.join(OUT, f"crossspecies_v5_raw{sfx}.csv")

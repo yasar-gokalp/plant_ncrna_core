@@ -27,8 +27,9 @@ $HOME/envs/pnc/bin/python tests/test_homology.py
 
 ## 2. İşler
 
-Her `slurm/*.sbatch` dosyasında `-p <bölüm>` ve `-A <hesap>` satırlarını doldurun (`sinfo`, TRUBA hesap
-bilgileriniz). Ortak ayarlar `slurm/env.sh`'tadır: ortam yolu (`PNC_ENV`), çevrimdışı mod, iş parçacığı
+Önce `cp slurm/site.conf.example slurm/site.conf` yapıp `PNC_ACCOUNT`, `PNC_SCRATCH` ve ortamı (`PNC_ENV`
+ya da `PY`) doldurun. Bölüm, hesap, çekirdek ve süreyi `slurm/qargs.sh` verir; sbatch dosyalarını düzenlemeyin.
+Örnek dosyadaki kuyruk sınırları kümede doğrulanmadı: `sinfo -o "%P %l %c %m"` ile teyit edin. Ortak ayarlar `slurm/env.sh`'tadır: ortam yolu (`PNC_ENV`), çevrimdışı mod, iş parçacığı
 sayısı (`SLURM_CPUS_PER_TASK`'tan) ve `PYTHONHASHSEED`.
 
 | İş | Ne yapar | Kaynak (ölçülen / tahmini) |
@@ -41,10 +42,10 @@ sayısı (`SLURM_CPUS_PER_TASK`'tan) ve `PYTHONHASHSEED`.
 
 Bağımlılıklarla sıralı gönderme:
 ```bash
-j1=$(sbatch --parsable slurm/ensembles.sbatch)
-j2=$(sbatch --parsable --dependency=afterok:$j1 slurm/kill_tests.sbatch)
-j3=$(sbatch --parsable slurm/validation_array.sbatch)          # REPS=10 varsayılan, 10 parça = 100 tekrar
-sbatch --dependency=afterok:$j3 slurm/validation_merge.sbatch
+j1=$(sbatch --parsable $(slurm/qargs.sh cpu) slurm/ensembles.sbatch)
+j2=$(sbatch --parsable --dependency=afterok:$j1 $(slurm/qargs.sh cpu) slurm/kill_tests.sbatch)
+j3=$(sbatch --parsable $(slurm/qargs.sh debug) slurm/validation_array.sbatch)          # REPS=10 varsayılan, 10 parça = 100 tekrar
+sbatch --dependency=afterok:$j3 $(slurm/qargs.sh debug) slurm/validation_merge.sbatch
 ```
 
 ## 3. Tekrarlanabilirlik

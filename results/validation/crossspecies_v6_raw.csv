@@ -1,9 +1,9 @@
 tür,koşul,model,kayma_ort_SD,kayma_maks_SD,fark,alt,üst,kompozisyon_ötesi,yorumlanır,commit,phs,smoke
-ayçiçeği,ham,len+GC RF,0.0,0.0,0.0,0.0,0.0,False,False,cde19e1,1,False
-ayçiçeği,ham,Dinük RF,0.0,0.0,0.0,0.0,0.0,False,False,cde19e1,1,False
-ayçiçeği,ham,3-mer SVM,0.0,0.0,-0.03039027550371857,-0.0511109178926176,-0.008748715675312923,False,True,cde19e1,1,False
-ayçiçeği,ham,3-mer RF,0.0,0.0,-0.012950588976253974,-0.030850153025576428,0.004316862992084659,False,True,cde19e1,1,False
-ayçiçeği,ham,len+GC RF,0.0,0.0,0.0,0.0,0.0,False,False,cde19e1,2,False
-ayçiçeği,ham,Dinük RF,0.0,0.0,0.0,0.0,0.0,False,False,cde19e1,2,False
-ayçiçeği,ham,3-mer SVM,0.0,0.0,-0.03039027550371857,-0.0511109178926176,-0.008748715675312923,False,True,cde19e1,2,False
-ayçiçeği,ham,3-mer RF,0.0,0.0,-0.012950588976253974,-0.030850153025576428,0.004316862992084659,False,True,cde19e1,2,False
+ayçiçeği,ham,len+GC RF,0.0,0.0,0.0,0.0,0.0,False,False,03b099c,1,False
+ayçiçeği,ham,Dinük RF,0.0,0.0,0.0,0.0,0.0,False,False,03b099c,1,False
+ayçiçeği,ham,3-mer SVM,0.0,0.0,-0.03039027550371857,-0.0511109178926176,-0.008748715675312923,False,True,03b099c,1,False
+ayçiçeği,ham,3-mer RF,0.0,0.0,-0.012950588976253974,-0.030850153025576428,0.004316862992084659,False,True,03b099c,1,False
+ayçiçeği,ham,len+GC RF,0.0,0.0,0.0,0.0,0.0,False,False,03b099c,2,False
+ayçiçeği,ham,Dinük RF,0.0,0.0,0.0,0.0,0.0,False,False,03b099c,2,False
+ayçiçeği,ham,3-mer SVM,0.0,0.0,-0.03039027550371857,-0.0511109178926176,-0.008748715675312923,False,True,03b099c,2,False
+ayçiçeği,ham,3-mer RF,0.0,0.0,-0.012950588976253974,-0.030850153025576428,0.004316862992084659,False,True,03b099c,2,False

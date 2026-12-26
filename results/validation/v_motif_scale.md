@@ -1,4 +1,4 @@
-# Motif ölçek kalibrasyonu (Dinük(16), commit d9460db)
+# Motif ölçek kalibrasyonu (Dinük(16), commit 03b099c)
 
 Birim: |fark| / sınıf-içi birleşik SS (Ath Set A: 128 poz, 282 neg).
 B alt kümesi: 124 pozitif, medyan uzunluk 824 nt, motif 10-mer.

@@ -148,6 +148,49 @@ Savunma notları (beklenen itirazlar ve cevapları): [`docs/DEFENSE_NOTES.md`](D
 
 ---
 
+## Türler arası doğrulama (V5–V7) — ÖLÇÜLDÜ (26 Aralık 2026)
+
+Ön-kayıt: [`docs/CROSS_SPECIES_VALIDATION.md`](CROSS_SPECIES_VALIDATION.md). Kod `03b099c`
+(`kill_tests/validation/v_crossspecies.py`), çıktı `results/validation/crossspecies_v{5,6,7}_raw.csv`;
+`PYTHONHASHSEED=1` ve `=2` birebir aynı. Birincil model Dinük RF. Referans çizgi A2 = 0,355 SD
+(`v_motif_scale.py`, `v_motif_scale.csv`); geri çekilen 0,083 SD hiçbir yerde kullanılmıyor.
+
+**V5 (yalnız ayçiçeği).**
+- V5b (Arabidopsis bileşimi ekleme): ham ve normalize kolda denenen üç dozda da artış saptandı. En küçük
+  doz 0,042 SD: ham +0,096 [+0,080, +0,113], normalize +0,083 [+0,067, +0,098]. 0,042 SD bir tespit
+  eşiği değil, denenen en küçük dozdur. Eklenen diziler eğitim pozitiflerinden türediği için V5b bağımsız
+  bir pozitif kontrol değildir.
+- V5a (motif yerleştirme): dört model, iki kol ve 15 dozun hiçbirinde ön-kayıtlı ölçüt (alt %95 GA > 0)
+  sağlanmadı (0/120), 0,579 SD'lik en yüksek kaymada bile. Artışlar negatiftir: Dinük RF, motif eklenince
+  daha az "fonksiyonel" çağırıyor (0,579 SD'de ham −0,112, normalize −0,148). Duyarlılık kaymanın
+  büyüklüğüne değil yönüne de bağlıdır; V5b sonucu genel bir duyarlılık kanıtı sayılamaz.
+
+**V6 (yalnız ayçiçeği; yalnız 3-mer modelleri yorumlanır).** Hiçbir modelde fark > 0 değil. Ham kolda
+3-mer SVM −0,030 [−0,051, −0,009], yani gerçek diziler karıştırılmışlardan az çağrılıyor; 3-mer RF −0,013
+[−0,031, +0,004]. Normalize kolda ikisi de 0'ı kapsıyor: −0,012 [−0,037, +0,012] ve −0,001 [−0,021, +0,017].
+Dinük RF için bu soru tanım gereği sorulamaz.
+
+**V7 (7 türden 3'ü ölçüldü).** Dinük RF:
+
+| Tür | n | Konum ham | Konum normalize | çağrı oranı GC Q1→Q4, ham | GC Q1→Q4, normalize |
+|---|---|---|---|---|---|
+| ayçiçeği | 5297 | −0,031 | 0,054 | 0,158 → 0,011 | 0,232 → 0,013 |
+| pirinç | 1902 | −0,040 | **0,243** | 0,134 → 0,071 | 0,353 → 0,038 |
+| mısır | 4793 | −0,079 | −0,117 | **0,018 → 0,124** | 0,123 → 0,006 |
+
+- **Ön-kayıtlı öngörü tutmadı.** "Konum her türde < 0,2" pirinç/normalize'de, "GC gradyanı her türde düşer"
+  mısır/ham'da bozuldu. Bu yüzden §6'nın "türler arası genelleme yok, 3. bulgu doğrulandı" hükmü verilemez;
+  tablo tür bağımlılığı satırına düşer ve sebebi araştırılmadı. Konum için güven aralığı hesaplanmıyor,
+  0,243 ile 0,2 arasındaki farkın belirsizliği bilinmiyor.
+- **Ölçülmeyen türler:** domates, biber, kavak — Ensembl Plants release-63'te `ncrna/` dizini yok
+  (26 Aralık 2026'da bakıldı, HTTP 404); soya — 200 nt üstü 202 dizi (< 500).
+- **Biyotip:** mısır setinin tamamı `misc_non_coding`, ayçiçeği ve pirinç ağırlıkla genel `ncRNA`. Sonuçlar
+  lncRNA değil "ncRNA anotasyonu" düzeyindedir.
+- §5'in istediği mısır/domates tutarlılık kontrolü yapılmadı: `results/cross_species_results.csv` farklı bir
+  sorgu setinde AUROC ve duyarlılık verir, Konum vermez; domates zaten ölçülmedi.
+
+---
+
 ## Altyapı iddiaları (öldürme testi Blok A–B)
 
 | Test | Sonuç | Not |

@@ -4,14 +4,16 @@
 #SBATCH --mem=16G
 #SBATCH -o logs/%x_%j.out
 # Bölüm (-p), hesap (-A), çekirdek (-c) ve süre (-t) burada SABİT DEĞİL: kuyruk kuralları
-# kullanıcıya ve kümeye göre değişir. Gönderirken slurm/qargs.sh doğrulayarak verir:
-#   sbatch $(slurm/qargs.sh cpu) slurm/kill_tests.sbatch
+# kullanıcıya ve kümeye göre değişir. slurm/psubmit.sh bunları slurm/qargs.sh'a doğrulatır ve
+# doğrulama kalırsa sbatch'i HİÇ çağırmaz. `sbatch $(slurm/qargs.sh ...)` yazmayın: qargs hata
+# verince komut ikamesi boş kalır ve iş sessizce VARSAYILAN kuyruğa gider.
+#   slurm/psubmit.sh cpu slurm/kill_tests.sbatch
 # NOT: eski başlıktaki -c 8 / -t 06:00:00 hiçbir ARF kuyruğuna uymuyordu (debug 4 saatle,
 # barbun/hamsi/orfoz 20/28/56 çekirdek alt sınırıyla reddeder). Bu yüzden kaldırıldı.
 #
 # v1 ve v2 kill test'leri (FX bloğu hariç: o ayrı ve GPU/torch ister).
 # Önce slurm/ensembles.sbatch bitmiş olmalı:
-#   sbatch --dependency=afterok:<iş_no> slurm/kill_tests.sbatch
+#   slurm/psubmit.sh cpu slurm/kill_tests.sbatch --dependency=afterok:<iş_no>
 source slurm/env.sh
 
 fail=0

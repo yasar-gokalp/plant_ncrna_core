@@ -28,8 +28,10 @@ $HOME/envs/pnc/bin/python tests/test_homology.py
 ## 2. İşler
 
 Önce `cp slurm/site.conf.example slurm/site.conf` yapıp `PNC_ACCOUNT`, `PNC_SCRATCH` ve ortamı (`PNC_ENV`
-ya da `PY`) doldurun. Bölüm, hesap, çekirdek ve süreyi `slurm/qargs.sh` verir; sbatch dosyalarını düzenlemeyin.
-Örnek dosyadaki kuyruk sınırları kümede doğrulanmadı: `sinfo -o "%P %l %c %m"` ile teyit edin. Ortak ayarlar `slurm/env.sh`'tadır: ortam yolu (`PNC_ENV`), çevrimdışı mod, iş parçacığı
+ya da `PY`) doldurun. Bölüm, hesap, çekirdek ve süreyi `slurm/qargs.sh` verir ve `slurm/psubmit.sh` doğrulatarak gönderir;
+sbatch dosyalarını düzenlemeyin. Kuyrukların kabul ettiği çekirdek değerleri `site.conf`'ta **tam liste**
+olarak tutulur ("en az" değil): hamsi 56, barbun 40, orfoz 56 veya 112 (22 Ara 2026'da TRUBA'da ölçüldü).
+`debug` ve `smp` çekirdek listeleri ile tüm azami süreler kümede doğrulanmadı: `sinfo -o "%P %l %c %m"` ile teyit edin. Ortak ayarlar `slurm/env.sh`'tadır: ortam yolu (`PNC_ENV`), çevrimdışı mod, iş parçacığı
 sayısı (`SLURM_CPUS_PER_TASK`'tan) ve `PYTHONHASHSEED`.
 
 | İş | Ne yapar | Kaynak (ölçülen / tahmini) |
@@ -42,10 +44,17 @@ sayısı (`SLURM_CPUS_PER_TASK`'tan) ve `PYTHONHASHSEED`.
 
 Bağımlılıklarla sıralı gönderme:
 ```bash
-j1=$(sbatch --parsable $(slurm/qargs.sh cpu) slurm/ensembles.sbatch)
-j2=$(sbatch --parsable --dependency=afterok:$j1 $(slurm/qargs.sh cpu) slurm/kill_tests.sbatch)
-j3=$(sbatch --parsable $(slurm/qargs.sh debug) slurm/validation_array.sbatch)          # REPS=10 varsayılan, 10 parça = 100 tekrar
-sbatch --dependency=afterok:$j3 $(slurm/qargs.sh debug) slurm/validation_merge.sbatch
+# slurm/psubmit.sh kuyruk argümanlarını doğrular; doğrulama kalırsa sbatch HİÇ çağrılmaz.
+# `sbatch $(slurm/qargs.sh cpu) ...` biçiminde YAZMAYIN: qargs hata verince komut ikamesi
+# boş kalır ve iş sessizce VARSAYILAN kuyruğa gider.
+# Parantez alt kabuk açar: bir adım kalırsa zincir durur, oturumunuz kapanmaz.
+(
+set -e
+j1=$(slurm/psubmit.sh cpu   slurm/ensembles.sbatch)
+j2=$(slurm/psubmit.sh cpu   slurm/kill_tests.sbatch       --dependency=afterok:$j1)
+j3=$(slurm/psubmit.sh debug slurm/validation_array.sbatch)   # REPS=10 varsayılan, 10 parça = 100 tekrar
+     slurm/psubmit.sh debug slurm/validation_merge.sbatch --dependency=afterok:$j3
+)
 ```
 
 ## 3. Tekrarlanabilirlik

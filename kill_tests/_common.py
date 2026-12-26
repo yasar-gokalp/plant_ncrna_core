@@ -29,7 +29,9 @@ import run_cross_benchmark_rf_svm as R  # noqa: E402
 import run_matching_stability as ST  # noqa: E402
 from utils import load_fasta  # noqa: E402
 
-CACHE = os.path.join(ROOT, "cache")
+# Onbellek yeri: PNC_CACHE_DIR ayarlıysa oraya (slurm/env.sh bunu $PNC_SCRATCH altına koyar),
+# yoksa repo icindeki cache/ klasorune. TRUBA'da $HOME kotasi kucuk oldugu icin scratch tercih edilir.
+CACHE = os.environ.get("PNC_CACHE_DIR") or os.path.join(ROOT, "cache")
 RES = os.path.join(ROOT, "results", "kill_tests")
 os.makedirs(CACHE, exist_ok=True)
 os.makedirs(RES, exist_ok=True)

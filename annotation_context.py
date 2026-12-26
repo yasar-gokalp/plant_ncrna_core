@@ -20,7 +20,9 @@ import pandas as pd
 from utils import clean_id
 
 GFF_PATH = "data/raw/Araport11.gff3"
-CACHE_F = os.path.join("cache", "annot.pkl")
+# Onbellek yeri kill_tests/_common.py ile AYNI kurala uyar: PNC_CACHE_DIR ayarliysa oraya
+# (slurm/env.sh bunu $PNC_SCRATCH altina koyar), yoksa repo icindeki cache/ klasorune.
+CACHE_F = os.path.join(os.environ.get("PNC_CACHE_DIR") or "cache", "annot.pkl")
 CTX_GROUP = {"intergenik": "intergenik", "antisense": "antisense", "örtüşen": "genik", "intronik": "genik"}
 
 

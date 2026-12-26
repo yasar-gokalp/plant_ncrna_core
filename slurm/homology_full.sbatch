@@ -1,8 +1,10 @@
 #!/bin/bash
 #SBATCH -J pnc-homology
 # Bölüm (-p), hesap (-A), çekirdek (-c) ve süre (-t) burada SABİT DEĞİL: kuyruk kuralları
-# kullanıcıya ve kümeye göre değişir. Gönderirken slurm/qargs.sh doğrulayarak verir:
-#   sbatch $(slurm/qargs.sh debug) slurm/homology_full.sbatch
+# kullanıcıya ve kümeye göre değişir. slurm/psubmit.sh bunları slurm/qargs.sh'a doğrulatır ve
+# doğrulama kalırsa sbatch'i HİÇ çağırmaz. `sbatch $(slurm/qargs.sh ...)` yazmayın: qargs hata
+# verince komut ikamesi boş kalır ve iş sessizce VARSAYILAN kuyruğa gider.
+#   slurm/psubmit.sh debug slurm/homology_full.sbatch
 #SBATCH --mem=12G                 # Araport11'in tamamı (~52 bin dizi) ~3.5 GB ölçüldü; pay bırakıldı
 #SBATCH -o logs/%x_%j.out
 # Tüm Araport11 transkriptlerinde homoloji grupları (büyük havuz kurulumunun ön adımı ve hız testi).

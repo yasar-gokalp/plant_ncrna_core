@@ -182,6 +182,21 @@ Bağımsız denetim (D. Sarel, 15 Aralık 2026) aynı sayıların kodunu repoda 
 bu bölüm o bulgunun kaydıdır. Aynı denetimin işaret ettiği **biber soğuk aşaması da hâlâ repoda
 değildir** ve bu nedenle o aşamaya dayanan hiçbir sayı kullanılmamaktadır.
 
+**`audit_ozet_raporu.md` kaldırıldı (26 Aralık 2026).** D. Sarel (22 Aralık) kökteki bu özetin CLAIMS.md
+ile uyumlu olmadığını bildirdi. Sayıları uydurma ya da kodsuz değildir; her birinin repoda kaynağı vardır.
+Sorun, kaynak göstermemesi, bu belgeden farklı özet istatistiği kullandığını söylememesi ve ölçümün
+desteklediğinden güçlü yorum yazmasıdır:
+
+| `audit_ozet_raporu.md` | Repodaki kaynağı | Bu belgeyle farkı |
+|---|---|---|
+| len+GC: N2b 0,846; N2a 0,810; N1 0,467 | `results/negative_covariate_controls_results.csv`, "Pooled OOF" sütunu | İddia 2 aynı dosyanın "5-Fold ort." sütununu verir (0,857 / 0,814 / 0,465). Aynı koşu, farklı özet |
+| Δ +0,012 [−0,053, +0,076] | `results/audit/n1_evlncrnanet/run.log` (74 grup) | İddia 2'deki −0,009'un kaynağı kayıptır; `AUDIT_2026-11-30.md` O1 onun bu sayıyla değiştirilmesini ister |
+| B→A 0,740 → sızıntısız 0,599 | `results/cross_benchmark_results.csv`, Dinük(16) RF | Bu belgede iddia olarak yer almıyor |
+
+Özetin "sahte başarı", "derin öğrenme üstünlüğü istatistiksel olarak yoktur" ve "modelin başarısı …
+kaynaklanmaktadır" cümleleri desteklenmiyor: sıfırı kapsayan bir güven aralığı farkın gösterilemediğini
+söyler, olmadığını değil.
+
 Ayrıca 18–19 Aralık 2026 gecesi kodu kaydedilmemiş bir çalıştırmada üretilen altı kompozisyon-kayması
 sayısı da geri çekilmiştir; gerekçeleri `docs/CROSS_SPECIES_VALIDATION.md`, Değişiklik 12'dedir.
 

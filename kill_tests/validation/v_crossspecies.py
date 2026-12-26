@@ -127,7 +127,7 @@ def leak_mask_cached(key, base_seqs, sc, use_cache=True):
     h.update(b"|TRAIN|")
     for x in list(sc.all_pos_seqs) + list(sc.ath_seqs):
         h.update(x.encode()); h.update(b"\x00")
-    cdir = os.path.join(C.ROOT, "cache")
+    cdir = C.CACHE          # PNC_CACHE_DIR varsa scratch; repo icine yazmaz (_common.py ile ayni)
     os.makedirs(cdir, exist_ok=True)
     cpath = os.path.join(cdir, f"leak_{key}_{h.hexdigest()[:16]}.npy")
     if use_cache and os.path.exists(cpath):

@@ -56,13 +56,14 @@ Savunma notları (beklenen itirazlar ve cevapları): [`docs/DEFENSE_NOTES.md`](D
   | N2a — Ensembl yüksek verimli lncRNA | 0,814 |
   | N2b — mRNA | 0,857 |
 
-  - N1'de EVlncRNA-net ile dinükleotid RF arasında fark saptanmadı: Δ = −0,009 [−0,068, +0,051].
+  - N1'de EVlncRNA-net ile dinükleotid RF arasında fark saptanmadı: Δ = +0,012 [−0,053, +0,076]
+    (`kill_tests/audit/run_n1_paired.py`, `results/audit/n1_evlncrnanet/run.log`, 74 grup, birleşik grup bootstrap'ı).
   - Kırpma testi: N2a'da eğitilmiş EVlncRNA-net, test dizileri merkezden 200 nt'ye kırpılınca 0,864 → 0,591.
     Aynı test kendi modelimize uygulandı (C5): 0,763 → 0,682, yani düşüş 0,08 (EVlncRNA-net'te 0,27).
 - **Düzey:** Ön kayıtlı kontroller + kırpma ile nedensel test.
-- **Sınırlılık:** N1 Δ, B1 düzeltmesinden önceki 75 gruplu fold'larla hesaplandı. Homolog çift
-  (AT2G31585/AT5G48412) iki kolda da aynı biçimde mevcuttu, yani karşılaştırma kendi içinde adil;
-  topluluk testinde bu çiftin etkisi < 0,005 AUROC çıktı (B1). Ayrıca N1'in kendisi anotasyon sınıfında
+- **Sınırlılık:** N1 Δ için 26 Aralık 2026'ya kadar burada −0,009 [−0,068, +0,051] yazıyordu; o sayının
+  kaynak dosyası kayıptır (`AUDIT_2026-11-30.md` O1) ve yeniden üretilen değerle değiştirildi. İki aralık da
+  sıfırı kapsar; bu, farkın olmadığını değil, bu veriyle gösterilemediğini söyler. Ayrıca N1'in kendisi anotasyon sınıfında
   eşleşmemiştir (bkz. iddia 5): "N1'de kısayol yok" ifadesi yalnız uzunluk/GC için geçerlidir.
 
 ## 3. Türler arası kalibrasyon bozulması — AYAKTA
@@ -190,7 +191,7 @@ desteklediğinden güçlü yorum yazmasıdır:
 | `audit_ozet_raporu.md` | Repodaki kaynağı | Bu belgeyle farkı |
 |---|---|---|
 | len+GC: N2b 0,846; N2a 0,810; N1 0,467 | `results/negative_covariate_controls_results.csv`, "Pooled OOF" sütunu | İddia 2 aynı dosyanın "5-Fold ort." sütununu verir (0,857 / 0,814 / 0,465). Aynı koşu, farklı özet |
-| Δ +0,012 [−0,053, +0,076] | `results/audit/n1_evlncrnanet/run.log` (74 grup) | İddia 2'deki −0,009'un kaynağı kayıptır; `AUDIT_2026-11-30.md` O1 onun bu sayıyla değiştirilmesini ister |
+| Δ +0,012 [−0,053, +0,076] | `results/audit/n1_evlncrnanet/run.log` (74 grup) | İddia 2'de o tarihte kaynağı kayıp −0,009 yazıyordu; `AUDIT_2026-11-30.md` O1 uyarınca bu sayıyla değiştirildi |
 | B→A 0,740 → sızıntısız 0,599 | `results/cross_benchmark_results.csv`, Dinük(16) RF | Bu belgede iddia olarak yer almıyor |
 
 Özetin "sahte başarı", "derin öğrenme üstünlüğü istatistiksel olarak yoktur" ve "modelin başarısı …

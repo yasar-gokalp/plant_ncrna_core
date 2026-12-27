@@ -1,5 +1,8 @@
-# Conda ortamı (TRUBA ve diğer kümeler için). Login düğümünde, internet varken bir kez kurulur:
-#   conda env create -p $HOME/envs/pnc -f envs/environment.yml
+# Conda ortamı (TRUBA ve diğer kümeler için). Login düğümünde, internet varken bir kez kurulur.
+# Aşağıdaki pip `-r` yolları BU DOSYANIN dizinine (envs/) görelidir, bu yüzden kurulumu
+# envs/ içinden yapın; conda sürümleri göreli yolu yml'nin dizinine ya da çağrıldığınız dizine
+# göre çözebiliyor, envs/ içinden çağırınca ikisi de aynı yere çıkar:
+#   (cd envs && conda env create -p $HOME/envs/pnc -f environment.yml)
 # Python sürümü ve pip paketleri requirements.lock ile birebir aynıdır (Python 3.12).
 name: pnc
 channels:

@@ -9,11 +9,20 @@ Hesaplama düğümlerinde internet yoktur: **indirme ve kurulum login düğümü
 git clone https://github.com/yasar-gokalp/plant_ncrna_core.git && cd plant_ncrna_core
 # conda modülünün adını kontrol edin: module avail 2>&1 | grep -i conda
 module load <conda-modülü>
-conda env create -p $HOME/envs/pnc -f envs/environment.yml
+# environment.yml'deki pip -r yolları envs/ dizinine GÖRELİDİR; conda'nın bu yolları yml'nin
+# dizinine mi yoksa çağrıldığınız dizine mi göre çözdüğü sürümden sürüme değişebildiği için
+# kurulumu envs/ İÇİNDEN yapın — o zaman iki durumda da doğru çözülür.
+(cd envs && conda env create -p $HOME/envs/pnc -f environment.yml)
 ```
 
 Conda yerine imaj tercih edilirse: `apptainer build pnc.sif envs/plant_ncrna_core.def`, sonra işlerde
 `PY="apptainer exec $PWD/pnc.sif python"`.
+
+**$HOME kotası.** `requirements.lock` torch/torchvision/torchaudio/torch-geometric pinler (~2-3 GB).
+Bunları yalnız `evlncrnanet_audit/*` ve `kill_tests/audit/run_n1_paired.py` (EVlncRNA-net yeniden
+eğitimi) kullanır; **bu depodan gönderilen SLURM işlerinin hiçbiri torch istemez** ve o audit
+sonuçları zaten commit'lidir. $HOME kotası dar geliyorsa conda paket önbelleğini scratch'e alın
+(`conda config --add pkgs_dirs $PNC_SCRATCH/conda_pkgs`) ya da Apptainer imajını tercih edin.
 
 **Veri.** `data/raw/` repoda gelir. Türler arası panel verisi (`data/panel/`) repoda GELMEZ (`.gitignore`); `v_crossspecies.py --fetch` ile login düğümünde indirilir, kaynakları ve sha256'ları `results/validation/PROVENANCE.csv`'dedir. `data/external/` (Set A, RefSeq sorguları, EVLncRNAs) ve Pfam gibi büyük
 dosyalar README'deki "Data preparation" adımlarıyla login düğümünde indirilir. Ağ isteyen betikler

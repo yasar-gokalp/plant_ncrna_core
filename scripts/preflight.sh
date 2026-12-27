@@ -8,16 +8,42 @@
 #   bash scripts/preflight.sh            # veri gerektirmeyen kontroller
 #   bash scripts/preflight.sh --smoke    # + veri varsa v_crossspecies duman testi
 #
+# Yorumlayıcı: $PY varsa o, yoksa ./.venv/bin/python3, yoksa python3. HANGİSİ olduğunu en başta
+# yazar — yanlış yorumlayıcıyla koşmak, kontrollerin sessizce atlanmasına yol açar.
+#
 # Çıkış kodu: 0 hepsi geçti, 1 en az bir KALDI. UYARI'lar çıkış kodunu değiştirmez.
 set -uo pipefail
 cd "$(dirname "$0")/.."
-PY=${PY:-python3}
+if [ -z "${PY:-}" ]; then
+  if [ -x ./.venv/bin/python3 ]; then PY=./.venv/bin/python3
+  elif [ -x ./venv/bin/python3 ]; then PY=./venv/bin/python3
+  else PY=python3; fi
+fi
 SMOKE=0; [ "${1:-}" = "--smoke" ] && SMOKE=1
 fail=0; warn=0
 ok()   { printf '  \033[32mGEÇTİ\033[0m  %s\n' "$1"; }
 no()   { printf '  \033[31mKALDI\033[0m  %s\n' "$1"; fail=$((fail+1)); }
 uyar() { printf '  \033[33mUYARI\033[0m  %s\n' "$1"; warn=$((warn+1)); }
 baslik() { printf '\n== %s\n' "$1"; }
+
+baslik "0. Yorumlayıcı ve ortam"
+if ! $PY -c 'import sys' >/dev/null 2>&1; then
+  no "PY çalıştırılamıyor (PY='$PY')"
+else
+  ok "$PY — Python $($PY -c 'import sys;print(sys.version.split()[0])')"
+  # env.sh'ın iş başlangıcında aradığı paketlerin aynısı: biri eksikse bu depoda hiçbir şey koşmaz
+  eksik=$($PY - <<'PYEOF'
+import importlib.util as u
+print(" ".join(m for m in ("numpy", "pandas", "scipy", "sklearn", "Bio") if u.find_spec(m) is None))
+PYEOF
+)
+  if [ -z "$eksik" ]; then ok "çekirdek paketler kurulu (numpy, pandas, scipy, sklearn, Bio)"
+  else
+    no "çekirdek paket eksik: $eksik — bu yorumlayıcıyla deponun hiçbir betiği koşmaz."
+    printf '         Ortamı seçin:  PY=.venv/bin/python3 bash scripts/preflight.sh\n'
+    printf '         ya da TRUBA'"'"'da:  PY=$HOME/envs/pnc/bin/python bash scripts/preflight.sh\n'
+  fi
+fi
 
 baslik "1. Kabuk sözdizimi (.sh, .sbatch)"
 n=0; bad=0
@@ -89,7 +115,7 @@ baslik "5. pytest (kökten, hocanın yazacağı komut)"
 if $PY -c "import pytest" 2>/dev/null; then
   if out=$($PY -m pytest -q 2>&1); then ok "$(echo "$out" | tail -1)"
   else no "pytest kaldı:"; echo "$out" | tail -6 | sed 's/^/        /'; fi
-else uyar "pytest kurulu değil, atlandı ($PY -m pip install pytest)"; fi
+else uyar "pytest $PY ortamında kurulu değil, 5. bölüm ATLANDI ($PY -m pip install pytest)"; fi
 
 baslik "6. Kuyruk doğrulaması (sahte sbatch; gerçek iş GÖNDERİLMEZ)"
 T=$(mktemp -d); mkdir -p "$T/bin" "$T/slurm"
@@ -184,4 +210,7 @@ fi
 
 printf '\n== SONUÇ: '
 if [ $fail -gt 0 ]; then printf '%s KALDI, %s uyarı\n' "$fail" "$warn"; exit 1; fi
-printf 'hepsi geçti (%s uyarı)\n' "$warn"
+if [ $warn -gt 0 ]; then
+  printf 'kalan kontrol yok, ama %s UYARI var — yukarıyı okuyun\n' "$warn"
+  printf '         (atlanan bir bölüm varsa bu "hepsi geçti" demek DEĞİLDİR)\n'
+else printf 'hepsi geçti, uyarı yok\n'; fi

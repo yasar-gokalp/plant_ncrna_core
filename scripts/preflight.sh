@@ -60,12 +60,59 @@ else
   no "derleme hatası:"; head -5 /tmp/pf_compile.log | sed 's/^/        /'
 fi
 
-baslik "3. Çalıştırma bitleri (slurm/)"
-for f in slurm/psubmit.sh slurm/qargs.sh; do
-  m=$(git ls-files -s "$f" | cut -d' ' -f1)
-  if [ "$m" = "100755" ]; then ok "$f git'te 100755"
-  else no "$f git'te $m — düzelt: chmod +x $f && git update-index --chmod=+x $f"; fi
-done
+baslik "3. Çalıştırma bitleri"
+# Kural belgelerden TÜRETİLİR: bir betik belgelerdeki kod bloklarında `bash x.sh` diye değil,
+# doğrudan `x.sh` diye çağrılıyorsa git'te 100755 olmalı. Bu depoda norm 644'tür ve betikler
+# `bash ...` ile çağrılır; tek istisna TRUBA.md'deki `$(slurm/psubmit.sh ...)` zinciridir.
+pf3=$($PY - <<'PYEOF'
+import re, subprocess
+
+sh = set(subprocess.check_output(["git", "ls-files", "*.sh"], text=True).split())
+gerekli = {}
+
+def komutlar(metin, dosya):
+    """Yalnız ``` kod blokları içindeki komut konumlarını verir (düz metindeki anma sayılmaz)."""
+    icinde = False
+    for ln in metin.splitlines():
+        if ln.lstrip().startswith("```"):
+            icinde = not icinde
+            continue
+        if not icinde or ln.lstrip().startswith("#"):
+            continue
+        for seg in re.split(r"\$\(|\|\||&&|[;`()]|\n", ln):
+            kelimeler = seg.split()
+            # başta VAR=deger atamalarını atla
+            while kelimeler and re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", kelimeler[0]):
+                kelimeler.pop(0)
+            if not kelimeler:
+                continue
+            ilk = kelimeler[0].lstrip("./")
+            if ilk in ("bash", "sh", "source", "."):
+                continue                       # yorumlayıcıyla çağrılıyor: bit gerekmez
+            if ilk in sh:
+                gerekli.setdefault(ilk, dosya)
+
+for doc in subprocess.check_output(["git", "ls-files", "*.md", "*.sbatch"], text=True).split():
+    try: komutlar(open(doc, encoding="utf-8", errors="replace").read(), doc)
+    except OSError: pass
+
+for yol, nerede in sorted(gerekli.items()):
+    mod = subprocess.check_output(["git", "ls-files", "-s", yol], text=True).split()[0]
+    if mod != "100755":
+        print(f"BAD {yol} git'te {mod} ama {nerede} onu bash'siz çağırıyor -> "
+              f"chmod +x {yol} && git update-index --chmod=+x {yol}")
+    else:
+        print(f"OK {yol} 100755 ({nerede} bash'siz çağırıyor)")
+if not gerekli:
+    print("OK hiçbir belge betiği bash'siz çağırmıyor; çalıştırma biti gerekmiyor")
+PYEOF
+)
+while read -r l; do
+  case "$l" in
+    OK\ *)  ok "${l#OK }" ;;
+    BAD\ *) no "${l#BAD }" ;;
+  esac
+done <<< "$pf3"
 
 baslik "4. Modül gövdesinde yan etki (pytest'i düşüren hata sınıfı)"
 pf4=$($PY - <<'PYEOF'

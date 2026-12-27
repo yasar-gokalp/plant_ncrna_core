@@ -20,10 +20,14 @@ dosyalar README'deki "Data preparation" adımlarıyla login düğümünde indiri
 (`build_set_A_groups.py`, `evlncrnanet_audit/*_audit.py`, `fetch_refseq_lnc.sh`) yalnız orada çalışır;
 işlerde `PNC_OFFLINE=1` ayarlı olduğundan yanlışlıkla çağrılırlarsa net bir hatayla dururlar.
 
-Doğrulama:
+Doğrulama — **devretmeden ve koşuya başlamadan önce bunu çalıştırın**:
 ```bash
-$HOME/envs/pnc/bin/python tests/test_homology.py
+PY=$HOME/envs/pnc/bin/python bash scripts/preflight.sh
 ```
+Veri gerektirmez; kabuk ve Python sözdizimini, çalıştırma bitlerini, kökten `pytest`i, kuyruk
+doğrulamasını (sahte `sbatch` ile, gerçek iş gönderilmez), sonuç damgalarını ve belgelerdeki
+yolları denetler. Bir kontrol kalırsa çıkış kodu sıfırdan farklıdır. Veri de hazırsa
+`bash scripts/preflight.sh --smoke` duman testini de koşar.
 
 ## 2. İşler
 

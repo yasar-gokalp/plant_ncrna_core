@@ -15,7 +15,7 @@ conda env create -p $HOME/envs/pnc -f envs/environment.yml
 Conda yerine imaj tercih edilirse: `apptainer build pnc.sif envs/plant_ncrna_core.def`, sonra işlerde
 `PY="apptainer exec $PWD/pnc.sif python"`.
 
-**Veri.** `data/raw/` repoda gelir. `data/external/` (Set A, RefSeq sorguları, EVLncRNAs) ve Pfam gibi büyük
+**Veri.** `data/raw/` repoda gelir. Türler arası panel verisi (`data/panel/`) repoda GELMEZ (`.gitignore`); `v_crossspecies.py --fetch` ile login düğümünde indirilir, kaynakları ve sha256'ları `results/validation/PROVENANCE.csv`'dedir. `data/external/` (Set A, RefSeq sorguları, EVLncRNAs) ve Pfam gibi büyük
 dosyalar README'deki "Data preparation" adımlarıyla login düğümünde indirilir. Ağ isteyen betikler
 (`build_set_A_groups.py`, `evlncrnanet_audit/*_audit.py`, `fetch_refseq_lnc.sh`) yalnız orada çalışır;
 işlerde `PNC_OFFLINE=1` ayarlı olduğundan yanlışlıkla çağrılırlarsa net bir hatayla dururlar.

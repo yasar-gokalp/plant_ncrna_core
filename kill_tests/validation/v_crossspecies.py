@@ -555,8 +555,13 @@ def run_species(key, sc, args, st, rows_v5, rows_v6, rows_v7, smoke):
             except Exception:
                 fetched = False
         if fetched:
-            die(f"{tr}: PROVENANCE.csv bu türü indirilmiş gösteriyor ama ncRNA FASTA'sı yok: {fa}. "
-                f"Dosya silinmiş ya da taşınmış olabilir.")
+            # data/panel/ .gitignore'dadır, PROVENANCE.csv ise commit'lidir: TEMİZ BİR KLONDA bu
+            # durum normaldir ve tek yapılması gereken --fetch koşmaktır. Dosyanın silinmiş olması
+            # ikinci olasılıktır; ikisini de yaz, yoksa temiz klon "veri silinmiş" gibi görünür.
+            die(f"{tr}: PROVENANCE.csv bu türü indirilmiş gösteriyor ama ncRNA FASTA'sı yok: {fa}.\n"
+                f"      Temiz bir klonda bu normaldir: data/panel/ git'e girmez. Önce indirin:\n"
+                f"          python kill_tests/validation/v_crossspecies.py --fetch --species {key}\n"
+                f"      Daha önce indirdiyseniz dosya silinmiş ya da taşınmış olabilir.")
         print(f"[{tr}] PANELDEN ÇIKARILDI: ncRNA seti indirilemedi "
               f"(Ensembl Plants release'inde yok ya da --fetch başarısız oldu).", flush=True)
         rows_v7.append({"tür": tr,

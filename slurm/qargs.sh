@@ -6,6 +6,11 @@
 # Onun yerine slurm/psubmit.sh kullanın, ya da en azından:
 #     A=$(bash slurm/qargs.sh cpu) && sbatch $A slurm/<iş>.sbatch
 #
+# site.conf'taki değerler VARSAYILANDIR (`: "${VAR:=...}"` biçimi): ortamda ayarlı bir
+# değişken geçerli kalır, yani kontrolü tek seferlik deneyebilirsiniz:
+#     PNC_C_CPU=28 bash slurm/qargs.sh cpu          # -> HATA, exit 78
+#     PNC_P_CPU=barbun PNC_C_CPU=40 bash slurm/qargs.sh cpu   # -> geçer
+#
 # Kuyruk başına İZİN VERİLEN ÇEKİRDEK DEĞERLERİ site.conf'taki PNC_CORES_<kuyruk>
 # listesinden okunur. Bunlar "en az" değil, TAM değerlerdir (hamsi, barbun ve orfoz
 # 22 Ara 2026'da D. Sarel tarafından TRUBA'da denendi; debug ve smp denenmedi).

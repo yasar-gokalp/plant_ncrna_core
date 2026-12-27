@@ -24,7 +24,7 @@ re-run it on a condition whose checkpoints you need (e.g. N2a for the crop test)
 |---|---|---|
 | `run_eval.py`, `run_eval_human.py` | Published checkpoints on the published test sets (plant AUROC 0.920; human 0.898) | 1 |
 | `leakage_kmer.py` | 12-mer containment ≥ 0.5 between test and training positives (8/32) | 1 |
-| `test_locus_audit.py`, `full_locus_check.py`, `plant_pos_audit.py` | Gene/locus-level leakage via NCBI GeneID (≥ 11/32) and Ensembl IDs (negatives 0/64) | 1 |
+| `locus_audit.py`, `full_locus_check.py`, `plant_pos_audit.py` | Gene/locus-level leakage via NCBI GeneID (≥ 11/32) and Ensembl IDs (negatives 0/64) | 1 |
 | `homology_check.py` | cd-hit-est-2d check (note: default `-s2` hides short isoforms; superseded by 12-mer/GeneID) | 1 |
 | `final_audit.py`, `error_analysis.py`, `gc_and_fn_check.py`, `parse_species.py` | Leak-free metrics, error and taxonomic breakdown (test set 90% *Arabidopsis*; maize 0/4) | 1 |
 | `retrain_plant_group_cv.py` | Retraining with gene-level grouped CV on Set A (AUROC 0.849) → `plant_group_cv_oof.csv` | 1 |

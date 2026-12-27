@@ -1,16 +1,22 @@
 # slurm/site.conf olarak kopyalayın ve doldurun. Bu dosya git'e GİRMEZ (.gitignore).
 #
+# Biçim `: "${VAR:=değer}"; export VAR` — yani buradaki değerler VARSAYILANDIR:
+# ortamda zaten ayarlı bir değişkene DOKUNULMAZ. Böylece tek seferlik deneme çalışır:
+#     PNC_C_CPU=28 bash slurm/qargs.sh cpu      # -> HATA, exit 78 (beklenen)
+# Eskiden bu satırlar `export VAR=değer` idi ve ortamdan geleni EZİYORDU; o yüzden
+# kuyruk kontrolü komut satırından denenemiyor, her denemede exit 0 görünüyordu.
+#
 # ZORUNLU: hesap adı. Kullanıcıya özeldir:
 #   sacctmgr show assoc user=$USER format=account,partition
-export PNC_ACCOUNT=
+: "${PNC_ACCOUNT:=}"; export PNC_ACCOUNT
 
 # Ağır ara dosyalar için scratch (TRUBA'da $HOME kotası küçüktür).
 # Ayarlanırsa env.sh önbelleği ve TMPDIR'i oraya taşır; repo içine yazılmaz.
-export PNC_SCRATCH=                      # ör. /arf/scratch/$USER/pnc
+: "${PNC_SCRATCH:=}"; export PNC_SCRATCH          # ör. /arf/scratch/$USER/pnc
 
 # Ortam: biri gerekli
-# export PNC_ENV=$HOME/envs/pnc                        # conda ortamı
-# export PY="apptainer exec $HOME/pnc.sif python"      # ya da Apptainer imajı
+# : "${PNC_ENV:=$HOME/envs/pnc}"; export PNC_ENV                 # conda ortamı
+# : "${PY:=apptainer exec $HOME/pnc.sif python}"; export PY      # ya da Apptainer imajı
 
 # ─── TRUBA ARF kuyrukları ──────────────────────────────────────────────────────
 # PNC_CORES_<kuyruk>: kuyruğun kabul ettiği TAM çekirdek değerleri (boşlukla ayrılmış).
@@ -24,13 +30,23 @@ export PNC_SCRATCH=                      # ör. /arf/scratch/$USER/pnc
 # DOĞRULANMADI: debug ve smp çekirdek listeleri ile tüm PNC_MAXMIN_* süreleri
 # (docs.truba.gov.tr'den derlendi, kümede denenmedi).
 # Küme değişirse `sinfo -o "%P %l %c %m"` ile teyit edip burayı güncelleyin.
-export PNC_CORES_debug="1 2 4 8"   PNC_MAXMIN_debug=240
-export PNC_CORES_barbun="40"       PNC_MAXMIN_barbun=4320
-export PNC_CORES_hamsi="56"        PNC_MAXMIN_hamsi=4320
-export PNC_CORES_orfoz="56 112"    PNC_MAXMIN_orfoz=4320
-export PNC_CORES_smp="4 8 16"      PNC_MAXMIN_smp=4320
+: "${PNC_CORES_debug:=1 2 4 8}";  export PNC_CORES_debug
+: "${PNC_MAXMIN_debug:=240}";     export PNC_MAXMIN_debug
+: "${PNC_CORES_barbun:=40}";      export PNC_CORES_barbun
+: "${PNC_MAXMIN_barbun:=4320}";   export PNC_MAXMIN_barbun
+: "${PNC_CORES_hamsi:=56}";       export PNC_CORES_hamsi
+: "${PNC_MAXMIN_hamsi:=4320}";    export PNC_MAXMIN_hamsi
+: "${PNC_CORES_orfoz:=56 112}";   export PNC_CORES_orfoz
+: "${PNC_MAXMIN_orfoz:=4320}";    export PNC_MAXMIN_orfoz
+: "${PNC_CORES_smp:=4 8 16}";     export PNC_CORES_smp
+: "${PNC_MAXMIN_smp:=4320}";      export PNC_MAXMIN_smp
 
 # ─── Profiller (qargs.sh bunları yukarıdaki listelere karşı doğrular) ───────────
-export PNC_P_DEBUG=debug  PNC_C_DEBUG=1   PNC_T_DEBUG=180    # hızlı testler, 3 saat
-export PNC_P_CPU=hamsi    PNC_C_CPU=56    PNC_T_CPU=720      # uzun CPU işleri, 12 saat
-export PNC_P_SMP=smp      PNC_C_SMP=4     PNC_T_SMP=720
+# hızlı testler, 3 saat
+: "${PNC_P_DEBUG:=debug}"; : "${PNC_C_DEBUG:=1}";  : "${PNC_T_DEBUG:=180}"
+export PNC_P_DEBUG PNC_C_DEBUG PNC_T_DEBUG
+# uzun CPU işleri, 12 saat
+: "${PNC_P_CPU:=hamsi}";   : "${PNC_C_CPU:=56}";   : "${PNC_T_CPU:=720}"
+export PNC_P_CPU PNC_C_CPU PNC_T_CPU
+: "${PNC_P_SMP:=smp}";     : "${PNC_C_SMP:=4}";    : "${PNC_T_SMP:=720}"
+export PNC_P_SMP PNC_C_SMP PNC_T_SMP

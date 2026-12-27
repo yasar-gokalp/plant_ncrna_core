@@ -37,7 +37,7 @@ Savunma notları (beklenen itirazlar ve cevapları): [`docs/DEFENSE_NOTES.md`](D
 
   - Önceki "0/32" sonucu geçersizdi: cd-hit-est-2d'nin varsayılan `-s2` ayarı uzunluğu çok farklı dizileri
     karşılaştırmadan eliyordu.
-  - Betikler: `evlncrnanet_audit/` (sızıntı: `leakage_kmer.py`, `test_locus_audit.py`, `full_locus_check.py`;
+  - Betikler: `evlncrnanet_audit/` (sızıntı: `leakage_kmer.py`, `locus_audit.py`, `full_locus_check.py`;
     gen düzeyinde yeniden eğitim: `retrain_plant_group_cv.py`); Set A gen grupları: `build_set_A_groups.py`.
 - **Düzey:** Doğrudan ölçüm; sızıntı iki bağımsız tanımla (GeneID, 12-mer) doğrulandı.
 - **Sınırlılık:** Test seti küçük (32 pozitif) ve %90'ı Arabidopsis; AUROC farkını gösterecek güç yok.
